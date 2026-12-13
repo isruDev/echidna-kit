@@ -7,6 +7,11 @@ describe('majorFromBase', () => {
     expect(majorFromBase('ednahub', '/ednahub/')).toBeNull();
     expect(majorFromBase('ednahub', '/ednalabel/v3/')).toBeNull();
   });
+
+  it('rejects a malformed slug instead of building a pattern from it', () => {
+    expect(majorFromBase.bind(null, 'a.*', '/ab/v1/')).toThrow(/slug/);
+    expect(majorFromBase.bind(null, '', '/v1/')).toThrow(/slug/);
+  });
 });
 
 describe('resolveBuildConfig', () => {

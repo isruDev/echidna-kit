@@ -55,8 +55,13 @@ describe('isPrefixedId', () => {
       expect(EDNALABEL_V1_ID_PATTERN.test(id)).toBe(true);
     }
     const longest = `SOP-${'A1-'.repeat(81)}B`;
-    expect(isPrefixedId(longest)).toBe(longest.length <= MAX_ID_LENGTH);
+    expect(longest.length).toBe(248);
+    expect(isPrefixedId(longest)).toBe(true);
     expect(EDNALABEL_V1_ID_PATTERN.test(longest)).toBe(true);
+    const atLimit = `${longest}AB`;
+    expect(atLimit.length).toBe(MAX_ID_LENGTH);
+    expect(isPrefixedId(atLimit)).toBe(true);
+    expect(isPrefixedId(`${atLimit}C`)).toBe(false);
   });
 });
 

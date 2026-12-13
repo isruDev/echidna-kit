@@ -15,6 +15,10 @@ describe('nodeProject', () => {
   it('adds extra exclude globs', () => {
     expect(nodeProject({ exclude: ['e2e/**'] }).test.exclude).toContain('e2e/**');
   });
+
+  it('overrides the include globs', () => {
+    expect(nodeProject({ include: ['src/**/*.test.js'] }).test.include).toEqual(['src/**/*.test.js']);
+  });
 });
 
 describe('browserProject', () => {
@@ -25,5 +29,20 @@ describe('browserProject', () => {
     expect(test.browser.enabled).toBe(true);
     expect(test.browser.headless).toBe(true);
     expect(test.browser.instances).toEqual([{ browser: 'chromium' }]);
+  });
+
+  it('builds one instance per requested browser', () => {
+    const { test } = browserProject({ browsers: ['chromium', 'webkit'] });
+    expect(test.browser.instances).toEqual([{ browser: 'chromium' }, { browser: 'webkit' }]);
+  });
+
+  it('adds extra exclude globs and keeps the always-excluded ones', () => {
+    const { test } = browserProject({ exclude: ['e2e/**'] });
+    expect(test.exclude).toContain('e2e/**');
+    expect(test.exclude).toContain('**/node_modules/**');
+  });
+
+  it('overrides the include globs', () => {
+    expect(browserProject({ include: ['ui/**/*.browser.test.js'] }).test.include).toEqual(['ui/**/*.browser.test.js']);
   });
 });

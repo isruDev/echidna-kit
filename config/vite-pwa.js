@@ -10,15 +10,28 @@ const SLUG_RE = /^[a-z][a-z0-9]*$/;
 const MAJOR_RE = /^[1-9]\d*$/;
 
 /**
+ * Throws unless the slug is well formed.
+ *
+ * @param {string} slug - App slug to check.
+ * @returns {void}
+ * @throws {Error} If the slug is not a lowercase letter followed by lowercase letters and digits.
+ */
+function assertSlug(slug) {
+  if (!SLUG_RE.test(slug)) throw new Error(`App slug must be lowercase letters and digits, got "${slug}".`);
+}
+
+/**
  * Reads the major from a versioned base path of one app.
  *
  * @param {string} slug - App slug, e.g. 'ednahub'.
  * @param {string} base - Base path with a trailing slash.
  * @returns {number|null} The major for '/<slug>/vN/', else null.
+ * @throws {Error} If the slug is malformed.
  * @example
  * majorFromBase('ednahub', '/ednahub/v2/'); // 2
  */
 export function majorFromBase(slug, base) {
+  assertSlug(slug);
   const match = new RegExp(`^/${slug}/v([1-9]\\d*)/$`).exec(base);
   return match ? Number(match[1]) : null;
 }
@@ -35,7 +48,7 @@ export function majorFromBase(slug, base) {
  * resolveBuildConfig('ednahub', { EDNAHUB_MAJOR: '1' }).dbName; // 'ednahub-m1'
  */
 export function resolveBuildConfig(slug, env) {
-  if (!SLUG_RE.test(slug)) throw new Error(`App slug must be lowercase letters and digits, got "${slug}".`);
+  assertSlug(slug);
   const prefix = slug.toUpperCase();
   const rawMajor = env[`${prefix}_MAJOR`];
   if (rawMajor !== undefined && rawMajor !== '' && !MAJOR_RE.test(rawMajor)) {
