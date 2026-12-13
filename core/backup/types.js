@@ -149,4 +149,75 @@
  * @property {number|null} keep - Archives kept; null keeps all.
  */
 
+/**
+ * BackupPolicy (spec 6.4).
+ *
+ * @typedef {object} BackupPolicy
+ * @property {string} id - Policy id ('post-ingest', 'monthly').
+ * @property {BackupTarget} target - Where archives go.
+ * @property {{ keep: number|null }} retention - Archives kept (null: all).
+ * @property {(state: unknown, now: Date) => boolean} [isDue] - App-side due check (see isIntervalDue); runBackup does not call it.
+ */
+
+/**
+ * Result handed to the record stage and returned by runBackup.
+ *
+ * @typedef {object} BackupResult
+ * @property {string} policyId - Policy.
+ * @property {string} targetId - Target.
+ * @property {string} archiveName - Archive name.
+ * @property {string} archiveSha256 - Archive hash.
+ * @property {number} files - Files in the archive (manifest excluded).
+ * @property {boolean} verified - Verify passed.
+ * @property {VerifyProblem[]} problems - Verify problems.
+ * @property {string} startedAtUtc - Start time.
+ * @property {string} finishedAtUtc - End of verify.
+ * @property {string|null} correlationId - Correlation id.
+ */
+
+/**
+ * Replaceable stages (spec 6.4); any subset may be overridden.
+ *
+ * @typedef {object} BackupStages
+ * @property {(input: { policy: BackupPolicy, now: Date, archivePrefix: string }) => { archiveName: string, createdAtUtc: string }} [plan] - Names the archive.
+ * @property {(input: { sources: BackupSource[] }) => Promise<CollectedFile[]>} [collect] - Reads the files.
+ * @property {(input: PackageInput) => Promise<PackagedArchive>} [package] - Builds the zip.
+ * @property {(input: { target: BackupTarget, archiveName: string, packaged: PackagedArchive }) => Promise<void>} [write] - Writes the zip.
+ * @property {(input: { target: BackupTarget, archiveName: string, packaged: PackagedArchive }) => Promise<VerifyReport>} [verify] - Reads back and checks.
+ */
+
+/**
+ * Options of runBackup.
+ *
+ * @typedef {object} RunBackupOptions
+ * @property {BackupPolicy} policy - Policy to run.
+ * @property {BackupSource[]} sources - Sources in archive order.
+ * @property {{ workspaceId: string, app: string, appVersion: string }} meta - Manifest metadata.
+ * @property {import('../events/types.js').Bus} bus - Event bus.
+ * @property {(result: BackupResult) => Promise<void>|void} record - Record stage (backup_log row, app_state.json).
+ * @property {string} archivePrefix - Archive name prefix.
+ * @property {() => Date} [now] - Clock.
+ * @property {string|null} [correlationId] - Correlation id of the run.
+ * @property {BackupStages} [stages] - Stage overrides.
+ */
+
+/**
+ * Options of restoreArchive.
+ *
+ * @typedef {object} RestoreOptions
+ * @property {Uint8Array} bytes - Archive bytes.
+ * @property {FileSystemDirectoryHandle} dest - New empty folder.
+ * @property {import('../events/types.js').Bus} bus - Event bus.
+ * @property {string} [archiveName] - Archive name for the event; default ''.
+ * @property {string|null} [correlationId] - Correlation id.
+ */
+
+/**
+ * Result of restoreArchive.
+ *
+ * @typedef {object} RestoreResult
+ * @property {number} files - Files unpacked.
+ * @property {BackupManifest} manifest - The archive manifest (Plan B compares its records tails with the audit).
+ */
+
 export {};

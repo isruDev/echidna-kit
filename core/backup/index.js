@@ -6,3 +6,5 @@ export { readArchive } from './read-archive.js';
 export { verifyArchive } from './verify-archive.js';
 export { createFolderTarget } from './folder-target.js';
 export { applyRetention } from './retention.js';
+export { runBackup } from './run-backup.js';
+export { restoreArchive } from './restore.js';
