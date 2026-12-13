@@ -69,18 +69,19 @@ function anchorCovering(anchors, row) {
  * Checks one row.
  *
  * @param {{ hashed: Uint8Array, storedHash: string, rowId: number|null }} parsed - Parsed row.
- * @param {number} row - 1-based data row.
+ * @param {number} row - 1-based data row position in the file.
  * @param {string} previous - Stored row_hash of the row before (or the row 1 anchor hash).
+ * @param {number} expectedRowId - row_id of the row before plus one (spec 4.3: monotonic, not positional).
  * @param {import('./types.js').ChainAnchor|null} anchor - Acknowledged break covering the row.
  * @returns {Promise<import('./types.js').ChainBreak['kind']|null>} The break kind, or null when the row verifies.
  */
-async function checkRow(parsed, row, previous, anchor) {
+async function checkRow(parsed, row, previous, expectedRowId, anchor) {
   if (anchor !== null) {
     return row === anchor.breakRowTo && parsed.storedHash !== anchor.anchorHash ? 'anchor_mismatch' : null;
   }
   if (!HEX64.test(parsed.storedHash)) return 'malformed';
   if ((await rowHashOf(previous, parsed.hashed)) !== parsed.storedHash) return 'hash_mismatch';
-  if (parsed.rowId !== row) return 'row_id_mismatch';
+  if (parsed.rowId !== expectedRowId) return 'row_id_mismatch';
   return null;
 }
 
@@ -104,6 +105,8 @@ export async function verifyChain(bytes, options = {}) {
   const headerHash = await sha256Hex(headerBytes);
   let previous = row1PreviousHash ?? headerHash;
   const breaks = [];
+  if (spans.length === 1 && isUnterminatedQuote(headerBytes, spans[0])) breaks.push({ row: 1, kind: 'unterminated_quote' });
+  let previousRowId = 0;
   let lastRowId = 0;
   let lastRowHash = null;
   for (let i = 1; i < spans.length; i += 1) {
@@ -111,9 +114,10 @@ export async function verifyChain(bytes, options = {}) {
     const parsed = parseRow(record);
     const kind = isUnterminatedQuote(record, spans[i])
       ? 'unterminated_quote'
-      : await checkRow(parsed, i, previous, anchorCovering(anchors, i));
+      : await checkRow(parsed, i, previous, previousRowId + 1, anchorCovering(anchors, i));
     if (kind !== null) breaks.push({ row: i, kind });
     previous = parsed.storedHash;
+    previousRowId = parsed.rowId ?? previousRowId + 1;
     lastRowId = parsed.rowId ?? lastRowId;
     lastRowHash = parsed.storedHash;
   }
@@ -169,6 +173,9 @@ export function breakRanges(breaks) {
  * @param {import('./types.js').ChainReport} report - Fresh verifyChain report.
  * @param {import('./types.js').RecordedTail} recorded - Recorded row count and last row_hash.
  * @returns {'match'|'truncated'|'changed'|'grown'} truncated: fewer rows; changed: same count, other last hash; grown: more rows.
+ * @remarks Check the verifyChain breaks for 'unterminated_quote' first: an open quote
+ * swallows every later line into one record, so a file with a swallowed tail reads
+ * as 'truncated' here although no row was removed.
  * @example
  * if (compareWithRecorded(report, state.files['used_ids.csv']) === 'truncated') throw new RecordsError('RECORDS_TRUNCATED');
  */

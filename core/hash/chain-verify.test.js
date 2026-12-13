@@ -65,9 +65,22 @@ describe('verifyChain', () => {
     expect(report.headerMatches).toBe(false);
   });
 
-  it('catches a deleted middle row by hash and by row_id', async () => {
+  it('reports a deleted middle row as one break; later row_ids continue from the stored ones', async () => {
     const report = await verifyChain(utf8(built.text.replace(`${built.lines[2].line}\n`, '')));
-    expect(report.breaks).toEqual([{ row: 3, kind: 'hash_mismatch' }, { row: 4, kind: 'row_id_mismatch' }]);
+    expect(report.breaks).toEqual([{ row: 3, kind: 'hash_mismatch' }]);
+    expect(report.lastRowId).toBe(5);
+  });
+
+  it('requires each row_id to be the previous row_id plus one', async () => {
+    const skipped = await buildChainedLines({ header: HEADER, rows: [ROWS[0], ['3', ...ROWS[2].slice(1)]], previousHash: null });
+    expect((await verifyChain(utf8(skipped.text))).breaks).toEqual([{ row: 2, kind: 'row_id_mismatch' }]);
+  });
+
+  it('reports an unterminated quote opened in the header', async () => {
+    const plain = await buildChainedLines({ header: HEADER, rows: [ROWS[0]], previousHash: null });
+    const report = await verifyChain(utf8(plain.text.replace('note,', '"note,')));
+    expect(report.rowCount).toBe(0);
+    expect(report.breaks).toEqual([{ row: 1, kind: 'unterminated_quote' }]);
   });
 
   it('marks a cut-off hash as malformed', async () => {

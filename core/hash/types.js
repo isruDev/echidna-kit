@@ -30,10 +30,11 @@
  * One chain break.
  *
  * @typedef {object} ChainBreak
- * @property {number} row - 1-based data row (the expected row_id).
+ * @property {number} row - 1-based data row position in the file (1 for an open quote in the header).
  * @property {'hash_mismatch'|'row_id_mismatch'|'malformed'|'anchor_mismatch'|'unterminated_quote'} kind - What failed.
  *   unterminated_quote: a quote opened in this row is never closed, so this row and every later line
  *   were read as one record up to the end of the file (a hand-typed `5"x`); rowCount stops counting here.
+ *   row_id_mismatch: row_id is not the previous row's stored row_id plus one (monotonic, not positional).
  */
 
 /**

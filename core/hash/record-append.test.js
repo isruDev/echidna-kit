@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { buildRecordAppend, anchorsFromAuditRows } from './record-append.js';
-import { verifyChain } from './chain-verify.js';
+import { verifyChain, chainTail } from './chain-verify.js';
 import { RECORD_SCHEMAS } from '../../contracts/records/index.js';
 import { utf8 } from '../csv/index.js';
 import { rejectionCode } from '../../test-support/codes.js';
@@ -29,6 +29,21 @@ describe('buildRecordAppend', () => {
     expect(report.breaks).toEqual([]);
     expect(report.rowCount).toBe(3);
     expect(report.lastRowHash).toBe(second.tail?.rowHash);
+  });
+
+  it('appends cleanly after a deleted row was accepted through an anchor', async () => {
+    const schema = RECORD_SCHEMAS['used_ids.csv'];
+    const ids = ['LO-001', 'LO-002', 'LO-003', 'LO-004', 'LO-005'];
+    const first = await buildRecordAppend({ schema, rows: ids.map(usedRow), tail: null, sourceFile: 'eDNAHub' });
+    const deleted = first.text.replace(`${first.lines[2].line}\n`, '');
+    const found = await verifyChain(utf8(deleted));
+    expect(found.breaks).toEqual([{ row: 3, kind: 'hash_mismatch' }]);
+    const anchor = { breakRowFrom: 3, breakRowTo: found.rowCount, anchorHash: found.lastRowHash ?? '' };
+    const tail = chainTail(utf8(deleted));
+    const next = await buildRecordAppend({
+      schema, rows: [usedRow('LO-006')], tail: { rowId: tail.lastRowId, rowHash: tail.lastRowHash ?? '' }, sourceFile: 'eDNAHub',
+    });
+    expect((await verifyChain(utf8(deleted + next.text), { anchors: [anchor] })).breaks).toEqual([]);
   });
 
   it('validates every row before building anything', async () => {
