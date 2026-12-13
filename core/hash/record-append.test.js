@@ -75,6 +75,15 @@ describe('anchorsFromAuditRows', () => {
     expect(anchorsFromAuditRows(rows, 'used_ids.csv')).toEqual([{ breakRowFrom: 1, breakRowTo: 40, anchorHash: 'a'.repeat(64) }]);
   });
 
+  it('ignores archive_missing rows and keeps earlier anchors', () => {
+    const rows = [
+      { file: 'used_ids.csv', kind: 'chain_break', break_row_from: '1', break_row_to: '40', anchor_hash: 'a'.repeat(64) },
+      { file: 'used_ids.csv', kind: 'archive_missing', break_row_from: '', break_row_to: '', anchor_hash: '' },
+      { file: 'used_ids.csv', kind: 'archive_missing', break_row_from: '5', break_row_to: '6', anchor_hash: 'd'.repeat(64) },
+    ];
+    expect(anchorsFromAuditRows(rows, 'used_ids.csv')).toEqual([{ breakRowFrom: 1, breakRowTo: 40, anchorHash: 'a'.repeat(64) }]);
+  });
+
   it('drops anchors older than the newest restore of that file', () => {
     const rows = [
       { file: 'used_ids.csv', kind: 'chain_break', break_row_from: '1', break_row_to: '40', anchor_hash: 'a'.repeat(64) },

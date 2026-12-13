@@ -88,6 +88,6 @@ describe('RECORD_SCHEMAS', () => {
       .toBe('Registered|Used_In_Protocol|Relocated|Maintenance|Calibration_Note');
     expect(formatOf('locations_grid.csv', 'location_type')).toBe('room|bench|fridge|freezer|shelf|rack|box');
     expect(formatOf('backup_log.csv', 'verified')).toBe('yes|no');
-    expect(formatOf('audit_log.csv', 'kind')).toBe('chain_break|truncated|header_changed|restored');
+    expect(formatOf('audit_log.csv', 'kind')).toBe('chain_break|truncated|header_changed|restored|archive_missing');
   });
 });

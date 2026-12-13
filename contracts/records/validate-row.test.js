@@ -35,6 +35,15 @@ describe('validateRow', () => {
     expect(validateRow(RECORD_SCHEMAS['activity_log.csv'], ACTIVITY)).toBeUndefined();
   });
 
+  it('accepts an audit_log archive_missing row with blank range and anchor', () => {
+    const row = {
+      timestamp_utc: '2026-12-10T12:00:00Z', file: 'samples_metadata.csv', kind: 'archive_missing',
+      break_row_from: '', break_row_to: '', anchor_hash: '', acknowledged_by: '', note: 'export and archive gone',
+      source_file: 'eDNAHub',
+    };
+    expect(validateRow(RECORD_SCHEMAS['audit_log.csv'], row)).toBeUndefined();
+  });
+
   it('names file, column and reason, never the value', () => {
     const err = errorOf(validateRow.bind(null, RECORD_SCHEMAS['used_ids.csv'], { ...USED, status: 'Lost' }));
     expect(err?.code).toBe('CONTRACT_ROW_INVALID');
