@@ -1,0 +1,134 @@
+[
+  {
+    "name": "samp_name",
+    "always": true
+  },
+  {
+    "name": "project_name",
+    "always": true
+  },
+  {
+    "name": "collection_date",
+    "always": true
+  },
+  {
+    "name": "lat_lon",
+    "always": true
+  },
+  {
+    "name": "geodeticDatum",
+    "always": true
+  },
+  {
+    "name": "recordedBy",
+    "always": false
+  },
+  {
+    "name": "geo_loc_name",
+    "always": false
+  },
+  {
+    "name": "env_broad_scale",
+    "always": false
+  },
+  {
+    "name": "env_local_scale",
+    "always": false
+  },
+  {
+    "name": "env_medium",
+    "always": false
+  },
+  {
+    "name": "preparations",
+    "always": true
+  },
+  {
+    "name": "dynamicProperties",
+    "always": true
+  },
+  {
+    "name": "samp_collect_device",
+    "always": false
+  },
+  {
+    "name": "samp_vol_we_dna_ext",
+    "always": false
+  },
+  {
+    "name": "size_frac",
+    "always": false
+  },
+  {
+    "name": "samp_store_sol",
+    "always": false
+  },
+  {
+    "name": "samp_store_temp",
+    "always": false
+  },
+  {
+    "name": "samp_stor_device",
+    "always": false
+  },
+  {
+    "name": "temp",
+    "always": false
+  },
+  {
+    "name": "ph",
+    "always": false
+  },
+  {
+    "name": "conduc",
+    "always": false
+  },
+  {
+    "name": "turbidity",
+    "always": false
+  },
+  {
+    "name": "depth",
+    "always": false
+  },
+  {
+    "name": "specific_host",
+    "always": false
+  },
+  {
+    "name": "host_subject_id",
+    "always": false
+  },
+  {
+    "name": "samp_size",
+    "always": false
+  },
+  {
+    "name": "host_life_stage",
+    "always": false
+  },
+  {
+    "name": "host_sex",
+    "always": false
+  },
+  {
+    "name": "plant_sex",
+    "always": false
+  },
+  {
+    "name": "host_disease_stat",
+    "always": false
+  },
+  {
+    "name": "source_mat_id",
+    "always": false
+  },
+  {
+    "name": "misc_param",
+    "always": true
+  },
+  {
+    "name": "edit_log",
+    "always": true
+  }
+]

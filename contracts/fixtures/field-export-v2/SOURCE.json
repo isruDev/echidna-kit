@@ -1,0 +1,16 @@
+{
+  "ednaliteRef": "v2.0.0",
+  "ednaliteCommit": "2bb4638072e4443e311cda1576cb3ed3de76eb03",
+  "filesReadAtRef": 52,
+  "timeZone": "America/Toronto",
+  "papaparse": "5.5.3",
+  "sqljs": "1.14.1",
+  "generatedBy": "scripts/fixtures/make-field-export-v2.mjs",
+  "sha256": {
+    "aquatic.csv": "21e18d0dba64610ceae9ce64fb1875b0515d92a5bcfe295d45c4ed25cfec75f3",
+    "aquatic.db": "9d1e3a0012c058602228829e5d9a01988028e2a60411c2257148df49a2923d71",
+    "organismal.csv": "6440eb4b4d8c776d5cb0c59aa741339eb7bbf13b9a11201dfa6bfe3ad3e1a180",
+    "organismal.db": "ce49e96b7db074f3ed790c194610c8bb6543f26f49d323e591e5288815c4e940",
+    "export-columns.json": "6c9f8e112e7fadfc9826a0696ec0f26f2ddd296bf775bcc21d68b248cfa489b0"
+  }
+}

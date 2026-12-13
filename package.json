@@ -22,6 +22,7 @@
     "lint": "eslint . --max-warnings 0 && python config/check_docstrings.py config",
     "pretest": "npm run lint",
     "test": "vitest run",
+    "fixtures:field-export": "node scripts/fixtures/make-field-export-v2.mjs --ednalite ../eDNABook",
     "test:node": "vitest run --project node",
     "test:browser": "vitest run --project browser"
   },
