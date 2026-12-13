@@ -4,3 +4,5 @@ export {
 } from './echidna-error.js';
 export { safeData, MAX_TEXT, MAX_ITEMS } from './safe-data.js';
 export { errorPayload } from './error-payload.js';
+export { bindRunAction, newCorrelationId } from './run-action.js';
+export { installGlobalHandlers } from './global-handlers.js';
