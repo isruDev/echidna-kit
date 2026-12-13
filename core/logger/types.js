@@ -58,4 +58,48 @@
  * @property {boolean} [withHeader] - Start with the header line.
  */
 
+/**
+ * Options of createLogger.
+ *
+ * @typedef {object} LoggerOptions
+ * @property {LogSink[]} [sinks] - Sinks; more can be added with addSink.
+ * @property {() => Date} [now] - Clock; default new Date().
+ * @property {LogLevel} [minLevel] - Lowest level kept; default 'info'.
+ * @property {{ error: (...args: unknown[]) => void }} [console] - Where sink failures go; default globalThis.console.
+ */
+
+/**
+ * The logger.
+ *
+ * @typedef {object} Logger
+ * @property {(input: LogInput) => void} log - Logs one entry; never throws.
+ * @property {() => Promise<void>} flush - Flushes every sink; never rejects.
+ * @property {(sink: LogSink) => () => void} addSink - Adds a sink; returns remove.
+ */
+
+/**
+ * Options of createMemoryRingSink.
+ *
+ * @typedef {object} MemoryRingOptions
+ * @property {number} [capacity] - Entries kept; default 500.
+ */
+
+/**
+ * Memory ring sink (for the UI).
+ *
+ * @typedef {object} MemoryRingSink
+ * @property {(entries: LogEntry[]) => void} write - Adds entries, dropping the oldest past capacity.
+ * @property {() => Promise<void>} flush - Resolves at once.
+ * @property {() => LogEntry[]} entries - Copy, oldest first.
+ * @property {() => void} clear - Empties the ring.
+ * @property {(listener: () => void) => () => void} onChange - Called after each write; returns unsubscribe.
+ */
+
+/**
+ * Options of createConsoleSink.
+ *
+ * @typedef {object} ConsoleSinkOptions
+ * @property {Record<LogLevel, (...args: unknown[]) => void>} [console] - Target; default globalThis.console.
+ */
+
 export {};
