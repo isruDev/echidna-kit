@@ -207,4 +207,29 @@
  * @property {ReadonlyArray<RowCheck>} checks - Cross-column rules.
  */
 
+// ---------- Protocol QR (contracts/protocol-qr.js) ----------
+
+/**
+ * Offshoot prompt of a protocol.
+ *
+ * @typedef {object} ProtocolQrOffshoot
+ * @property {number} n - Offshoots per sample (integer >= 1).
+ * @property {string} p - ID prefix of the offshoots, e.g. 'EXT-'.
+ * @property {string} l - Short label shown on the prompt.
+ */
+
+/**
+ * Protocol QR JSON payload (spec 4.7).
+ *
+ * @typedef {object} ProtocolQr
+ * @property {'SOP'} t - Payload type.
+ * @property {number} v - Contract version (integer >= 1).
+ * @property {string} id - SOP- ID.
+ * @property {string} n - Short protocol name.
+ * @property {string[]} rgt - Reagent prompt hints.
+ * @property {string[]} eqp - Equipment prompt hints.
+ * @property {ProtocolQrOffshoot} [off] - Offshoot prompt, absent when none.
+ * @property {0|1} rem - 1: ask the original sample's fate.
+ */
+
 export {};

@@ -1,0 +1,8 @@
+scan_seq,scanned_at_utc,device_id,app_version,session_id,pipeline,step,scanned_id,quantity,parent_id,remainder_status,notes
+1,2026-12-09T15:05:12Z,dev-7f3a,3.0.0,0b6f4d2e-6a51-4c6e-9d3e-2f1c8a7b5e10,protocol,protocol,SOP-EXT-DNEASY-V2,,,,
+2,2026-12-09T15:05:20Z,dev-7f3a,3.0.0,0b6f4d2e-6a51-4c6e-9d3e-2f1c8a7b5e10,protocol,operator,USR-HT01,,,,
+3,2026-12-09T15:05:31Z,dev-7f3a,3.0.0,0b6f4d2e-6a51-4c6e-9d3e-2f1c8a7b5e10,protocol,reagent,RGT-26-KIT09,1,,,
+4,2026-12-09T15:05:40Z,dev-7f3a,3.0.0,0b6f4d2e-6a51-4c6e-9d3e-2f1c8a7b5e10,protocol,sample,SMP-26-0041,,,,
+5,2026-12-09T15:05:52Z,dev-7f3a,3.0.0,0b6f4d2e-6a51-4c6e-9d3e-2f1c8a7b5e10,protocol,offshoot,EXT-26-0041A,,SMP-26-0041,,
+6,2026-12-09T15:06:03Z,dev-7f3a,3.0.0,0b6f4d2e-6a51-4c6e-9d3e-2f1c8a7b5e10,protocol,remainder,,,,Retained_Stored,
+7,2026-12-09T15:06:10Z,dev-7f3a,3.0.0,0b6f4d2e-6a51-4c6e-9d3e-2f1c8a7b5e10,protocol,stop,STOP,,,,"end of batch, all good"
