@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# Fixtures are compared byte for byte (the eDNALite v2 CSV uses CRLF). Never convert them.
+contracts/fixtures/** -text
+*.db binary
+*.zip binary
+*.woff2 binary

@@ -1,0 +1,59 @@
+{
+  "name": "echidna-kit",
+  "version": "0.1.0",
+  "description": "Shared contracts, core modules, UI styles and tooling for the EchiDNA apps.",
+  "type": "module",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/isruDev/echidna-kit.git" },
+  "engines": { "node": ">=22" },
+  "files": ["contracts", "core", "ui", "config", "scripts", "SYSTEM_MAP.md", "MAP.generated.md", "README.md", "LICENSE"],
+  "bin": { "echidna-dup-check": "scripts/dup-check.mjs" },
+  "exports": {
+    "./contracts": "./contracts/index.js",
+    "./contracts/fixtures/*": "./contracts/fixtures/*",
+    "./core/*": "./core/*/index.js",
+    "./ui/*": "./ui/*",
+    "./config/*": "./config/*",
+    "./SYSTEM_MAP.md": "./SYSTEM_MAP.md",
+    "./MAP.generated.md": "./MAP.generated.md",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0 && python config/check_docstrings.py config",
+    "pretest": "npm run lint",
+    "test": "vitest run",
+    "test:node": "vitest run --project node",
+    "test:browser": "vitest run --project browser"
+  },
+  "dependencies": {
+    "fflate": "0.8.4",
+    "papaparse": "5.7.1"
+  },
+  "peerDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@vitest/browser-playwright": "^5.1.2",
+    "eslint": "^10.16.0",
+    "eslint-plugin-jsdoc": "^65.7.4",
+    "globals": "^17.15.0",
+    "vitest": "^5.1.2"
+  },
+  "peerDependenciesMeta": {
+    "@eslint/js": { "optional": true },
+    "@vitest/browser-playwright": { "optional": true },
+    "eslint": { "optional": true },
+    "eslint-plugin-jsdoc": { "optional": true },
+    "globals": { "optional": true },
+    "vitest": { "optional": true }
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@vitest/browser": "5.1.2",
+    "@vitest/browser-playwright": "5.1.2",
+    "eslint": "10.16.0",
+    "eslint-plugin-jsdoc": "65.7.4",
+    "globals": "17.15.0",
+    "playwright": "1.65.2",
+    "sql.js": "1.14.1",
+    "vitest": "5.1.2"
+  }
+}
