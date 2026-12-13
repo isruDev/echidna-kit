@@ -19,4 +19,137 @@
  * @property {string|null} prefix - The matched prefix ('SMP-', 'STOP'), or null.
  */
 
+// ---------- Catalogs (contracts/error-codes.js, contracts/events.js) ----------
+
+/**
+ * The one recovery button of an error.
+ *
+ * @typedef {object} Recovery
+ * @property {string} label - Button text, e.g. 'Retry'.
+ * @property {string} actionId - Action the app runs on click, e.g. 'action.retry'.
+ */
+
+/**
+ * One error code's catalog entry.
+ *
+ * @typedef {object} ErrorCodeEntry
+ * @property {string} area - Area: app, contract, records, backup, workspace, ingest.
+ * @property {string} userMessage - Where / why / fix in plain words.
+ * @property {Recovery} recovery - The recovery action.
+ */
+
+/**
+ * One event's catalog entry.
+ *
+ * @typedef {object} EventEntry
+ * @property {string} area - Equals the part of the name before the dot.
+ * @property {string} payload - Name of the payload typedef in contracts/types.js (or the app's types).
+ * @property {string} description - When the event is raised.
+ */
+
+/**
+ * Events and codes to register (kit catalogs, or an app's src/contracts catalogs).
+ *
+ * @typedef {object} Catalog
+ * @property {Record<string, EventEntry>} [events] - Events by name.
+ * @property {Record<string, ErrorCodeEntry>} [codes] - Error codes by code.
+ */
+
+/**
+ * A value allowed in error context, event payload data and log data: never row contents.
+ *
+ * @typedef {string|number|boolean|null|Array<string|number>} SafeValue
+ */
+
+// ---------- Kit event payloads (contracts/events.js) ----------
+
+/**
+ * Payload of error.raised.
+ *
+ * @typedef {object} ErrorRaisedPayload
+ * @property {string} code - Error code.
+ * @property {string} area - Error area.
+ * @property {string} message - Developer message (logs only).
+ * @property {string} userMessage - Where / why / fix in plain words (the banner text).
+ * @property {Recovery} recovery - The one recovery button.
+ * @property {Record<string, SafeValue>} context - Safe data: IDs, counts, file names.
+ * @property {'action'|'global'|'bus'} source - Which of the three catch points raised it.
+ * @property {string|null} actionId - runAction's action id, else null.
+ * @property {string|null} event - The event whose handler failed (source 'bus'), else null.
+ * @property {string|null} correlationId - The action run's correlation id, else null.
+ */
+
+/**
+ * Payload of backup.due.
+ *
+ * @typedef {object} BackupDuePayload
+ * @property {string} policyId - Policy that is due.
+ * @property {string} targetId - Its target.
+ * @property {string|null} lastBackupUtc - Last successful backup of the policy, or null.
+ * @property {string|null} correlationId - Correlation id, or null.
+ */
+
+/**
+ * Payload of backup.started.
+ *
+ * @typedef {object} BackupStartedPayload
+ * @property {string} policyId - Policy being run.
+ * @property {string} targetId - Target written to.
+ * @property {string} archiveName - Archive file name.
+ * @property {string|null} correlationId - Correlation id, or null.
+ */
+
+/**
+ * Payload of backup.completed.
+ *
+ * @typedef {object} BackupCompletedPayload
+ * @property {string} policyId - Policy run.
+ * @property {string} targetId - Target written to.
+ * @property {string} archiveName - Archive file name.
+ * @property {string} archiveSha256 - SHA-256 of the archive bytes.
+ * @property {number} files - Files in the archive (manifest excluded).
+ * @property {boolean} verified - True: read back and every hash matched.
+ * @property {string|null} correlationId - Correlation id, or null.
+ */
+
+/**
+ * Payload of backup.failed.
+ *
+ * @typedef {object} BackupFailedPayload
+ * @property {string} policyId - Policy run.
+ * @property {string} targetId - Target.
+ * @property {string} archiveName - Planned archive name.
+ * @property {string} code - Error code that stopped it.
+ * @property {string|null} correlationId - Correlation id, or null.
+ */
+
+/**
+ * Payload of restore.completed.
+ *
+ * @typedef {object} RestoreCompletedPayload
+ * @property {string} archiveName - Archive restored, or '' when unknown.
+ * @property {number} files - Files unpacked.
+ * @property {string|null} workspaceId - workspace_id from the manifest, or null.
+ * @property {string|null} correlationId - Correlation id, or null.
+ */
+
+/**
+ * Payload of records.audit_passed.
+ *
+ * @typedef {object} RecordsAuditPassedPayload
+ * @property {number} files - Records files verified.
+ * @property {number} rows - Data rows verified.
+ * @property {string|null} correlationId - Correlation id, or null.
+ */
+
+/**
+ * Payload of records.audit_failed.
+ *
+ * @typedef {object} RecordsAuditFailedPayload
+ * @property {string} file - Records file name.
+ * @property {'chain_break'|'truncated'|'header_changed'} kind - What failed.
+ * @property {number|null} row - First bad data row (1-based), or null.
+ * @property {string|null} correlationId - Correlation id, or null.
+ */
+
 export {};
