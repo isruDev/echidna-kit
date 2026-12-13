@@ -5,3 +5,4 @@ export { showDialog } from './dialog.js';
 export { bindThemeToggle } from './theme-toggle.js';
 export { showUpdateBanner, UPDATE_BANNER_TEXT } from './update-banner.js';
 export { watchForUpdate, requestActivation } from './update-flow.js';
+export { registerServiceWorker } from './register-sw.js';
