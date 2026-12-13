@@ -171,4 +171,40 @@
  * @property {string|null} anomaly - 'no reliable action time' when rule 3 applied, else null.
  */
 
+// ---------- Records (contracts/records) ----------
+
+/**
+ * Value type of a column.
+ *
+ * @typedef {'text'|'int'|'decimal'|'utc'|'date'|'enum'|'id'|'id_list'|'num_list'|'sha256'} ColumnType
+ */
+
+/**
+ * One contract column (spec 4.3).
+ *
+ * @typedef {object} ColumnSpec
+ * @property {string} name - Column name.
+ * @property {ColumnType} type - Value type.
+ * @property {boolean} required - True: the cell must not be blank.
+ * @property {string} format - enum: allowed values joined by '|'; other types: a short format note ('' for free text).
+ */
+
+/**
+ * Cross-column rule of a schema.
+ *
+ * @callback RowCheck
+ * @param {Record<string, string>} row - Row by column name.
+ * @returns {string|null} Reason when the row breaks the rule, else null.
+ */
+
+/**
+ * Schema of one permanent records CSV (spec 4.4).
+ *
+ * @typedef {object} RecordSchema
+ * @property {string} file - File name in /records/.
+ * @property {string} actionTimeColumn - The one action-time column.
+ * @property {ReadonlyArray<ColumnSpec>} columns - Every column in order: row_id first, source_file and row_hash last.
+ * @property {ReadonlyArray<RowCheck>} checks - Cross-column rules.
+ */
+
 export {};
