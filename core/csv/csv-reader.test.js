@@ -10,7 +10,7 @@ describe('parseCsv', () => {
   });
 
   it('strips a BOM, skips blank lines, reads one-column files', () => {
-    expect(parseCsv('﻿id\nA\n\nB\n')).toEqual([['id'], ['A'], ['B']]);
+    expect(parseCsv('\uFEFFid\nA\n\nB\n')).toEqual([['id'], ['A'], ['B']]);
   });
 
   it('round-trips the kit writer on hard values', () => {
@@ -27,6 +27,12 @@ describe('parseCsv', () => {
 describe('parseCsvObjects', () => {
   it('keys rows by header', () => {
     expect(parseCsvObjects('id,n\nA,1\n')).toEqual({ header: ['id', 'n'], rows: [{ id: 'A', n: '1' }] });
+  });
+
+  it('keeps a column named __proto__ as an own property', () => {
+    const { rows } = parseCsvObjects('__proto__,a\nx,y\n');
+    expect(Object.keys(rows[0])).toEqual(['__proto__', 'a']);
+    expect(Object.getOwnPropertyDescriptor(rows[0], '__proto__')?.value).toBe('x');
   });
 
   it('rejects a row with the wrong field count and a duplicate column', () => {

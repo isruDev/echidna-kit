@@ -63,6 +63,16 @@ function subscriber(bus, late) {
   return addLate;
 }
 
+/**
+ * Emits backup.started on a bus (used from an error.raised handler).
+ *
+ * @param {import('./types.js').Bus} bus - The bus.
+ * @returns {void}
+ */
+function emitStarted(bus) {
+  bus.emit('backup.started', {});
+}
+
 describe('createBus', () => {
   it('dispatches synchronously in registration order, wildcard included', () => {
     const bus = createBus();
@@ -117,6 +127,19 @@ describe('createBus', () => {
     await settle();
     expect(raised).toHaveBeenCalledTimes(1);
     expect(out.error).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not re-raise a failure of a nested emit made inside an error.raised handler', () => {
+    const out = { error: vi.fn() };
+    const bus = createBus({ console: out });
+    const raised = vi.fn();
+    bus.on('error.raised', raised);
+    bus.on('error.raised', emitStarted.bind(null, bus));
+    bus.on('backup.started', throwingHandler);
+    bus.on('backup.due', throwingHandler);
+    bus.emit('backup.due', {});
+    expect(raised).toHaveBeenCalledTimes(1);
+    expect(out.error).toHaveBeenCalledTimes(1);
   });
 
   it('unsubscribes, and a handler added during dispatch waits for the next emit', () => {

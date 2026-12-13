@@ -5,7 +5,7 @@ import Papa from 'papaparse';
 import { ContractError } from '../errors/echidna-error.js';
 
 /** Byte order mark as decoded text. */
-const BOM = '﻿';
+const BOM = '\uFEFF';
 
 /**
  * Parses CSV text into rows of fields.
@@ -51,7 +51,8 @@ export function parseCsvObjects(text) {
         context: { reason: 'column_count', row: i + 1, expected: header.length, got: fields.length },
       });
     }
-    const record = {};
+    // No prototype: a header named __proto__ stays an own column.
+    const record = Object.create(null);
     for (let c = 0; c < header.length; c += 1) record[header[c]] = fields[c];
     objects.push(record);
   }

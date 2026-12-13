@@ -31,6 +31,8 @@ export function createBus(options = {}) {
    * @type {import('./types.js').Subscription[]}
    */
   let subs = [];
+  /** Number of error.raised dispatches in progress; failures during them go to the console. */
+  let errorDepth = 0;
 
   /**
    * Subscribes a handler.
@@ -65,8 +67,14 @@ export function createBus(options = {}) {
    */
   function emit(name, payload) {
     assertKnown(name);
-    for (const sub of subs) {
-      if (sub.name === name || sub.name === ANY_EVENT) runHandler(sub.handler, name, payload);
+    const isError = name === ERROR_EVENT;
+    if (isError) errorDepth += 1;
+    try {
+      for (const sub of subs) {
+        if (sub.name === name || sub.name === ANY_EVENT) runHandler(sub.handler, name, payload);
+      }
+    } finally {
+      if (isError) errorDepth -= 1;
     }
   }
 
@@ -110,7 +118,7 @@ export function createBus(options = {}) {
    * @returns {void}
    */
   function report(err, name) {
-    if (name === ERROR_EVENT) {
+    if (name === ERROR_EVENT || errorDepth > 0) {
       out.error('echidna bus: an error.raised handler failed', err);
       return;
     }
