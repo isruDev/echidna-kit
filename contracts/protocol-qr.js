@@ -10,6 +10,8 @@ export const PROTOCOL_QR_MAX_CHARS = 350;
 export const PROTOCOL_QR_VERSION = 1;
 /** Keys a payload may have. */
 const KEYS = new Set(['t', 'v', 'id', 'n', 'rgt', 'eqp', 'off', 'rem']);
+/** Keys the offshoot prompt may have. */
+const OFF_KEYS = new Set(['n', 'p', 'l']);
 /** Keys every payload must have. */
 const REQUIRED = Object.freeze(['t', 'v', 'id', 'n', 'rgt', 'eqp', 'rem']);
 
@@ -55,8 +57,10 @@ function checkPayload(p) {
   if ('off' in p) {
     const off = p.off;
     if (typeof off !== 'object' || off === null) invalid('bad_off');
+    for (const key of Object.keys(off)) if (!OFF_KEYS.has(key)) invalid('bad_off');
     const { n, p: prefix, l } = off;
-    if (!Number.isInteger(n) || n < 1 || typeof prefix !== 'string' || !(prefix in ID_PREFIXES) || typeof l !== 'string') invalid('bad_off');
+    if (!Number.isInteger(n) || n < 1 || typeof prefix !== 'string' || !Object.hasOwn(ID_PREFIXES, prefix)
+      || typeof l !== 'string' || l === '') invalid('bad_off');
   }
   if (JSON.stringify(p).length > PROTOCOL_QR_MAX_CHARS) invalid('over_budget');
   return p;

@@ -7,7 +7,7 @@
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync, unlinkSync } from 'node:fs';
+import { existsSync, mkdtempSync,mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -151,6 +151,25 @@ function writeFixture(name, data) {
 }
 
 /**
+ * Deletes the scratch tree, unlinking the node_modules junction first so the recursive delete never reaches eDNALite.
+ *
+ * @param {string} tmp - Scratch folder.
+ * @param {string} modules - The junction path inside the scratch folder.
+ * @returns {void}
+ * @throws {Error} When the junction cannot be unlinked (other than not existing) or is still present.
+ */
+function removeScratch(tmp, modules) {
+  try {
+    unlinkSync(modules);
+  } catch (error) {
+    // Only "never created" is ignorable; anything else must stop before a recursive delete.
+    if (error?.code !== 'ENOENT') throw error;
+  }
+  if (existsSync(modules)) throw new Error(`Refusing to delete ${tmp}: the node_modules junction is still present.`);
+  rmSync(tmp, { recursive: true, force: true });
+}
+
+/**
  * Generates every fixture.
  *
  * @returns {Promise<void>} Resolves when all files are written.
@@ -192,12 +211,7 @@ async function main() {
     writeFileSync(join(OUT_DIR, 'SOURCE.json'), `${JSON.stringify(source, null, 2)}\n`);
     console.log(`field-export-v2 fixtures written from eDNALite ${ref} (${commit.slice(0, 8)})`);
   } finally {
-    try {
-      unlinkSync(modules);
-    } catch {
-      // The junction was never created.
-    }
-    rmSync(tmp, { recursive: true, force: true });
+    removeScratch(tmp, modules);
   }
 }
 

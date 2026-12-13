@@ -30,6 +30,10 @@ describe('Protocol QR', () => {
     ['missing key', JSON.stringify({ ...JSON.parse(TEXT), rgt: undefined })],
     ['off.n below 1', JSON.stringify({ ...JSON.parse(TEXT), off: { n: 0, p: 'EXT-', l: 'Extract' } })],
     ['unknown off prefix', JSON.stringify({ ...JSON.parse(TEXT), off: { n: 1, p: 'ZZZ-', l: 'x' } })],
+    ['inherited off prefix', JSON.stringify({ ...JSON.parse(TEXT), off: { n: 1, p: 'constructor', l: 'x' } })],
+    ['extra key inside off', JSON.stringify({ ...JSON.parse(TEXT), off: { n: 1, p: 'EXT-', l: 'x', z: 1 } })],
+    ['empty off label', JSON.stringify({ ...JSON.parse(TEXT), off: { n: 1, p: 'EXT-', l: '' } })],
+    ['missing off label', JSON.stringify({ ...JSON.parse(TEXT), off: { n: 1, p: 'EXT-' } })],
     ['v not a positive integer', JSON.stringify({ ...JSON.parse(TEXT), v: 1.5 })],
   ])('rejects %s', (_label, text) => {
     expect(codeOf(parseProtocolQr.bind(null, text))).toBe('CONTRACT_ROW_INVALID');
