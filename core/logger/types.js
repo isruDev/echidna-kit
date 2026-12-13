@@ -121,4 +121,23 @@
  * @property {() => number} dropped - Entries dropped at the cap since creation.
  */
 
+/**
+ * Options of createIndexedDbRingSink.
+ *
+ * @typedef {object} IndexedDbRingOptions
+ * @property {string} dbName - Database name (one per app, e.g. 'ednalite-log').
+ * @property {number} [capacity] - Entries kept; default 500.
+ * @property {IDBFactory} [indexedDB] - Factory; default globalThis.indexedDB.
+ */
+
+/**
+ * IndexedDB ring sink.
+ *
+ * @typedef {object} IndexedDbRingSink
+ * @property {(entries: LogEntry[]) => void} write - Queues entries.
+ * @property {() => Promise<void>} flush - Stores the queue in one transaction, then trims.
+ * @property {() => Promise<LogEntry[]>} read - Stored entries, oldest first.
+ * @property {() => void} close - Closes the database connection.
+ */
+
 export {};
