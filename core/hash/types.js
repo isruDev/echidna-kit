@@ -93,4 +93,40 @@
  * @property {string|null} lastRowHash - Last row_hash then.
  */
 
+/**
+ * Last row of a records file, cached by the app.
+ *
+ * @typedef {object} RecordTail
+ * @property {number} rowId - Last row_id.
+ * @property {string} rowHash - Last row_hash.
+ */
+
+/**
+ * Input of buildRecordAppend.
+ *
+ * @typedef {object} RecordAppendInput
+ * @property {import('../../contracts/types.js').RecordSchema} schema - Target file's contract.
+ * @property {Array<Record<string, string>>} rows - Middle columns only (no row_id, source_file, row_hash).
+ * @property {RecordTail|null} tail - Cached tail; null when the file does not exist yet (header is written).
+ * @property {string} sourceFile - source_file for every row: the archived name, or 'eDNAHub'.
+ */
+
+/**
+ * One line ready to append (what the journal stores).
+ *
+ * @typedef {object} AppendLine
+ * @property {number} rowId - Its row_id (the idempotency key).
+ * @property {string} rowHash - Its row_hash.
+ * @property {string} line - Line text without line end.
+ */
+
+/**
+ * Output of buildRecordAppend.
+ *
+ * @typedef {object} RecordAppend
+ * @property {string} text - Exact text for one swap-file write (header first for a new file).
+ * @property {AppendLine[]} lines - Data lines in order.
+ * @property {RecordTail|null} tail - New tail; the old tail when rows is empty.
+ */
+
 export {};
