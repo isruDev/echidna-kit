@@ -20,7 +20,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "lint": "eslint . --max-warnings 0 && python config/check_docstrings.py config && node scripts/map.mjs --check",
+    "lint": "eslint . --max-warnings 0 && node scripts/run-python.mjs config/check_docstrings.py config && node scripts/map.mjs --check",
     "map": "node scripts/map.mjs",
     "pretest": "npm run lint",
     "test": "vitest run",
