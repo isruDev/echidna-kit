@@ -14,6 +14,6 @@ import { sha256Hex } from './sha256.js';
  */
 export async function contentHash(columns, row) {
   const values = [];
-  for (const name of columns) values.push(row[name] ?? '');
+  for (const name of columns) values.push(Object.hasOwn(row, name) ? (row[name] ?? '') : '');
   return sha256Hex(serializeLine(values));
 }

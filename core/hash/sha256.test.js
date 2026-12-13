@@ -8,4 +8,10 @@ describe('sha256Hex', () => {
     expect(await sha256Hex('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
     expect(await sha256Hex(utf8('abc'))).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
   });
+
+  it('hashes a Uint8Array subarray view like a copied array', async () => {
+    const view = utf8('xxabcxx').subarray(2, 5);
+    expect(await sha256Hex(view)).toBe(await sha256Hex(Uint8Array.from(view)));
+    expect(await sha256Hex(view)).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+  });
 });

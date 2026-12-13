@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { splitRecords, recordBytes } from './record-splitter.js';
 import { utf8, decodeUtf8 } from './bytes.js';
+import { serializeCsv, serializeLine } from './csv-writer.js';
 
 /**
  * Splits text and returns each record's text and line end.
@@ -47,5 +48,18 @@ describe('splitRecords', () => {
 
   it('keeps multi-byte UTF-8 intact', () => {
     expect(split('µ,é\n"0.22 µm",x\n')).toEqual([['µ,é', 'lf'], ['"0.22 µm",x', 'lf']]);
+  });
+
+  it('keeps a lone trailing CR in the last record bytes (only LF ends a record)', () => {
+    expect(split('a\nb\r')).toEqual([['a', 'lf'], ['b\r', 'none']]);
+  });
+
+  it('round-trips serializeCsv: each record equals serializeLine of its row', () => {
+    const header = ['c1', 'c2', 'c3'];
+    const rows = [[' lead', 'a,b', 'q"q'], ['x\ny', '', 'µ']];
+    const bytes = utf8(serializeCsv(header, rows));
+    const texts = [];
+    for (const span of splitRecords(bytes)) texts.push(decodeUtf8(recordBytes(bytes, span)));
+    expect(texts).toEqual([header, ...rows].map(serializeLine));
   });
 });

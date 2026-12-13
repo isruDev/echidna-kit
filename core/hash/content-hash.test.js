@@ -17,4 +17,9 @@ describe('contentHash', () => {
     expect(await contentHash(['a'], { a: '1', extra: '9' })).toBe(await sha256Hex('1'));
     expect(await contentHash(['a', 'b'], { a: '1', b: '2' })).not.toBe(await contentHash(['b', 'a'], { a: '1', b: '2' }));
   });
+
+  it('hashes inherited properties as empty and own null as empty', async () => {
+    expect(await contentHash(['constructor'], {})).toBe(await contentHash(['constructor'], { constructor: '' }));
+    expect(await contentHash(['a'], { a: null })).toBe(await contentHash(['a'], { a: '' }));
+  });
 });
