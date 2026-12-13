@@ -61,6 +61,7 @@ export function scanJs(text) {
   for (let i = 0; i < lines.length; i += 1) {
     const exp = /^export\s+(?:async\s+)?(?:function\*?|const|let|class)\s+([A-Za-z_$][\w$]*)/.exec(lines[i]);
     if (exp) hits.push({ kind: 'export', name: exp[1], line: i + 1 });
+    if (!/^\s*(\/\*|\*)/.test(lines[i])) continue;
     for (const m of lines[i].matchAll(/@(?:typedef\s+(?:\{[^}]*\}\s+)?|callback\s+)([A-Za-z_$][\w$]*)/g)) {
       hits.push({ kind: 'typedef', name: m[1], line: i + 1 });
     }

@@ -18,6 +18,13 @@ describe('scanJs', () => {
   });
 });
 
+describe('scanJs comment-only typedefs', () => {
+  it('ignores typedef tags inside string literals', () => {
+    const text = "const msg = 'Use @typedef {object} Name plus fields';\n";
+    expect(scanJs(text)).toEqual([]);
+  });
+});
+
 describe('scanCss', () => {
   it('finds custom properties (first definition) and classes in selectors only', () => {
     const text = '/* .not-me */\n:root {\n  --bg-0: #000;\n}\n@media (x) {\n  :root { --bg-0: #fff; }\n  .btn:hover, .btn-primary > .icon { color: var(--bg-0); }\n}\n';
