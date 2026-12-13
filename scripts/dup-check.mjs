@@ -2,7 +2,8 @@
 // echidna-dup-check (spec 2.4): run in each app's lint. Usage: echidna-dup-check [--app-root <dir>]
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep, dirname, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { isMain } from './lib/is-main.mjs';
 import { createHash } from 'node:crypto';
 import { listKitFiles, scanJs, scanCss, normalizeJs, loadCatalogs } from './lib/kit-index.mjs';
 import { parsePendingTable, isPending } from './lib/pending-table.mjs';
@@ -180,4 +181,4 @@ async function main() {
   if (failures.length > 0) process.exitCode = 1;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+if (isMain(import.meta.url, process.argv[1])) await main();

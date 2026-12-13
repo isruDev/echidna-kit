@@ -41,3 +41,11 @@ jobs:
           rm -rf node_modules
           npm ci
           node -e "import('echidna-kit/core/csv').then((m) => { if (m.serializeCsv(['a'], [['1']]) !== 'a\n1\n') process.exit(1); })"
+          # The real bin, run through npm's symlink, must fail on a duplicate and pass on a clean app.
+          mkdir -p dup-app/src clean-app/src
+          echo '{"name":"fixture-dup"}' > dup-app/package.json
+          echo '{"name":"fixture-clean"}' > clean-app/package.json
+          printf ':root {\n  --bg-0: #000;\n}\n' > dup-app/src/a.css
+          printf ':root {\n  --card-gap: 4px;\n}\n' > clean-app/src/a.css
+          if npx echidna-dup-check --app-root dup-app; then echo "dup-check passed a duplicate"; exit 1; fi
+          npx echidna-dup-check --app-root clean-app

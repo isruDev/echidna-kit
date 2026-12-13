@@ -2,7 +2,7 @@
 // Cross-platform Python launcher for npm scripts: tries python3, python, then py (the
 // Windows launcher), and runs the first that works. Usage: node scripts/run-python.mjs <args...>
 import { spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { isMain } from './lib/is-main.mjs';
 
 /** Interpreter commands in the order they are tried. */
 export const PYTHON_COMMANDS = Object.freeze(['python3', 'python', 'py']);
@@ -55,6 +55,6 @@ export function runPython(args, stdio = 'inherit', probe = probePython) {
   return result.status ?? 1;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url, process.argv[1])) {
   process.exitCode = runPython(process.argv.slice(2));
 }

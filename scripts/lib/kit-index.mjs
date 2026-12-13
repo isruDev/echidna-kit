@@ -5,9 +5,9 @@ import { join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 /** Top-level kit folders that hold source. */
-const SOURCE_DIRS = Object.freeze(['contracts', 'core', 'ui', 'config', 'scripts']);
+const SOURCE_DIRS = Object.freeze(['contracts', 'core', 'ui', 'config', 'scripts', 'test-support']);
 /** Paths never indexed. */
-const SKIP = /(^|\/)(node_modules|fixtures|test-support)(\/|$)|\.test\.js$|\.shared\.js$/;
+const SKIP = /(^|\/)(node_modules|fixtures)(\/|$)|\.test\.js$|\.shared\.js$/;
 
 /**
  * Lists kit source files (.js, .mjs, .css) as '/'-separated paths relative to the kit root.

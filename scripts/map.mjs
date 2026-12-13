@@ -3,7 +3,8 @@
 // `node scripts/map.mjs --check` exits 1 when the committed file is stale.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { isMain } from './lib/is-main.mjs';
 import { listKitFiles, scanJs, scanCss, loadCatalogs } from './lib/kit-index.mjs';
 
 /** Output file name. */
@@ -110,4 +111,4 @@ async function main() {
   console.log('MAP.generated.md written');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+if (isMain(import.meta.url, process.argv[1])) await main();
