@@ -19,8 +19,10 @@ export const LOCK_ERROR_NAMES = Object.freeze(['NoModificationAllowedError', 'In
  * @param {unknown} err - Error from the File System Access API.
  * @param {string} path - File path for the error context.
  * @returns {unknown} RecordsError RECORDS_FILE_LOCKED for a lock error; the error itself otherwise.
+ * @example
+ * throw mapWriteError(err, 'records/used_ids.csv');
  */
-function mapWriteError(err, path) {
+export function mapWriteError(err, path) {
   if (err instanceof EchidnaError) return err;
   if (err instanceof DOMException && LOCK_ERROR_NAMES.includes(err.name)) {
     return new RecordsError('RECORDS_FILE_LOCKED', { cause: err, context: { file: path, domError: err.name } });

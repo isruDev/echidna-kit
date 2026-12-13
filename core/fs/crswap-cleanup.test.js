@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createMemoryFolder } from './memory-folder.js';
-import { removeOrphanSwapFiles, isSwapFileName } from './crswap-cleanup.js';
+import { removeOrphanSwapFiles, sweepOrphanSwapFiles, isSwapFileName } from './crswap-cleanup.js';
 
 describe('removeOrphanSwapFiles', () => {
   it('removes every .crswap file, recursively by default, and nothing else', async () => {
@@ -19,6 +19,16 @@ describe('removeOrphanSwapFiles', () => {
     control.writeText('d/b.crswap', 'y');
     expect(await removeOrphanSwapFiles(root, { recursive: false })).toEqual(['a.crswap']);
     expect(control.exists('d/b.crswap')).toBe(true);
+  });
+
+  it('keeps sweeping after one removal fails and reports it', async () => {
+    const { root, control } = createMemoryFolder();
+    control.writeText('a.crswap', '1');
+    control.writeText('b.crswap', '2');
+    control.failNext('a.crswap', 'removeEntry', 'NoModificationAllowedError');
+    expect(await sweepOrphanSwapFiles(root)).toEqual({ removed: ['b.crswap'], failed: ['a.crswap'] });
+    expect(control.exists('a.crswap')).toBe(true);
+    expect(control.exists('b.crswap')).toBe(false);
   });
 
   it('recognizes swap file names', () => {

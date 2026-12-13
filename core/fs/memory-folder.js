@@ -53,8 +53,20 @@ function makeNode(kind, name, parent) {
  * @property {import('./types.js').PermissionState} permission - Current permission state.
  * @property {boolean} grantOnRequest - requestPermission grants.
  * @property {boolean} detached - Every operation fails with NotFoundError.
- * @property {number} clock - Monotonic lastModified source.
+ * @property {number} clock - Last lastModified handed out (epoch ms, strictly increasing).
+ * @property {() => number} now - Time source in epoch ms.
  */
+
+/**
+ * Hands out the next modification time: epoch ms, strictly increasing.
+ *
+ * @param {FolderState} state - Folder state.
+ * @returns {number} The new lastModified value.
+ */
+function tick(state) {
+  state.clock = Math.max(state.now(), state.clock + 1);
+  return state.clock;
+}
 
 /**
  * Returns a node's path from the root.
@@ -222,8 +234,7 @@ function createSink(state, node, swap, keepExistingData) {
       // FAKE CHOICE: a locked file fails at close(), as the research reports for Excel.
       if (lock !== undefined) throw domError(lock, 'The file is locked by another program.');
       node.bytes = pending.buffer;
-      state.clock += 1;
-      node.lastModified = state.clock;
+      node.lastModified = tick(state);
     },
 
     /**
@@ -367,8 +378,12 @@ class MemoryFileHandle extends MemoryHandle {
    */
   async createWritable(options = {}) {
     const { keepExistingData = false } = options;
+    // FAKE CHOICE: createWritable on a removed handle throws NotFoundError. Measured on Chromium
+    // OPFS: it succeeds. The kit never writes through a removed handle.
     guard(this.state, this.node, 'createWritable');
     const parent = this.node.parent;
+    // FAKE CHOICE: two open writables on one file share one swap node. Chromium likely names the
+    // second swap file <name>.1.crswap (unverified).
     const swap = makeNode('file', `${this.node.name}${SWAP_SUFFIX}`, parent);
     swap.bytes = keepExistingData ? this.node.bytes.slice() : new Uint8Array();
     parent.children.set(swap.name, swap);
@@ -385,6 +400,9 @@ class MemoryFileHandle extends MemoryHandle {
    */
   async move(destOrName, newName) {
     guard(this.state, this.node, 'move');
+    // FAKE CHOICE: a locked source (Excel) rejects move() with the configured lock error.
+    const lock = this.state.locks.get(pathOf(this.node));
+    if (lock !== undefined) throw domError(lock, 'The file is locked by another program.');
     const target = typeof destOrName === 'string' ? this.node.parent : destOrName.node;
     const name = typeof destOrName === 'string' ? destOrName : newName ?? this.node.name;
     guard(this.state, target, 'getFileHandle', name);
@@ -419,6 +437,7 @@ class MemoryDirectoryHandle extends MemoryHandle {
     if (node === undefined) {
       if (!create) throw domError('NotFoundError', `${name} was not found.`);
       node = makeNode(kind, name, this.node);
+      node.lastModified = tick(this.state);
       this.node.children.set(name, node);
     }
     if (node.kind !== kind) throw domError('TypeMismatchError', `${name} is not a ${kind}.`);
@@ -628,8 +647,7 @@ function createControl(state) {
       const node = nodeAt(state, path, true);
       node.bytes = utf8(text);
       // Like a real external edit: the modified time moves forward.
-      state.clock += 1;
-      node.lastModified = state.clock;
+      node.lastModified = tick(state);
     },
     /**
      * Writes a binary file directly.
@@ -641,8 +659,7 @@ function createControl(state) {
     writeBytes(path, bytes) {
       const node = nodeAt(state, path, true);
       node.bytes = bytes.slice();
-      state.clock += 1;
-      node.lastModified = state.clock;
+      node.lastModified = tick(state);
     },
     /**
      * Reads a text file directly.
@@ -707,9 +724,9 @@ function compareEntryKeys(a, b) {
  * control.lock('records/used_ids.csv');
  */
 export function createMemoryFolder(options = {}) {
-  const { name = 'lab' } = options;
+  const { name = 'lab', now = Date.now } = options;
   const rootNode = makeNode('directory', name, null);
   rootNode.root = true;
-  const state = { root: rootNode, failures: new Map(), locks: new Map(), permission: 'granted', grantOnRequest: false, detached: false, clock: 0 };
+  const state = { root: rootNode, failures: new Map(), locks: new Map(), permission: 'granted', grantOnRequest: false, detached: false, clock: 0, now };
   return { root: new MemoryDirectoryHandle(state, rootNode), control: createControl(state) };
 }

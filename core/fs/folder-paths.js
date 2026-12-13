@@ -2,11 +2,12 @@
 // relative to the given root. Platform errors (NotFoundError, NotAllowedError, ...) pass
 // through unchanged; the app maps them to its own codes.
 import { decodeUtf8 } from '../csv/bytes.js';
+import { mapWriteError } from './swap-append.js';
 
 /** DOMException names that mean "not there". */
 const MISSING = new Set(['NotFoundError', 'TypeMismatchError']);
-/** DOMException names that mean "move() is not available here". */
-const NO_MOVE = new Set(['NotSupportedError', 'NotAllowedError', 'InvalidStateError']);
+/** DOMException names that mean "move() is not available here" (InvalidStateError is a lock, not this). */
+const NO_MOVE = new Set(['NotSupportedError', 'NotAllowedError']);
 
 /**
  * Splits a relative path into names.
@@ -184,6 +185,9 @@ export async function ensureDirectories(root, paths) {
 /**
  * Writes a new file in one write; refuses to overwrite.
  *
+ * @remarks The exists-check and the write are not atomic. Safe only under the single-writer
+ * lock with unique target names.
+ *
  * @param {FileSystemDirectoryHandle} root - Root.
  * @param {string} path - File path (parents created).
  * @param {Uint8Array} bytes - Content.
@@ -218,13 +222,17 @@ function ignoreError() {}
 
 /**
  * Moves a file; parents of the target are created. Uses FileSystemFileHandle.move and
- * falls back to copy + remove where move is unavailable.
+ * falls back to copy + remove where move is unavailable. A locked source (Excel) surfaces as
+ * RECORDS_FILE_LOCKED and is never duplicated: a failed source removal deletes the copy.
+ *
+ * @remarks The exists-check and the move are not atomic (move replaces an existing target on
+ * OPFS). Safe only under the single-writer lock with unique target names.
  *
  * @param {FileSystemDirectoryHandle} root - Root.
  * @param {string} fromPath - Source file path.
  * @param {string} toPath - Target file path.
  * @returns {Promise<void>} Resolves when moved.
- * @throws {DOMException} InvalidModificationError when the target exists; NotFoundError when the source is missing.
+ * @throws {DOMException|import('../errors/echidna-error.js').RecordsError} InvalidModificationError when the target exists; NotFoundError when the source is missing; RECORDS_FILE_LOCKED when the source is locked.
  * @example
  * await moveFile(root, 'ingestion/aquatic.csv', `ingestion/processed/${archivedName}`);
  */
@@ -238,10 +246,15 @@ export async function moveFile(root, fromPath, toPath) {
       await source.move(target, name);
       return;
     } catch (err) {
-      if (!(err instanceof DOMException && NO_MOVE.has(err.name))) throw err;
+      if (!(err instanceof DOMException && NO_MOVE.has(err.name))) throw mapWriteError(err, fromPath);
     }
   }
   await writeNewFile(root, toPath, await readBytes(root, fromPath));
   const from = parentAndName(fromPath);
-  await (await getDirectory(root, from.parent)).removeEntry(from.name);
+  try {
+    await (await getDirectory(root, from.parent)).removeEntry(from.name);
+  } catch (err) {
+    await target.removeEntry(name).catch(ignoreError);
+    throw mapWriteError(err, fromPath);
+  }
 }

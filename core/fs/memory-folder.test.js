@@ -113,6 +113,38 @@ describe('createMemoryFolder', () => {
   });
 });
 
+/**
+ * Fixed time source.
+ *
+ * @returns {number} Epoch ms.
+ */
+function fixedNow() {
+  return 5000;
+}
+
+describe('clock', () => {
+  it('uses epoch ms from an injectable now and stays monotonic', async () => {
+    const { root, control } = createMemoryFolder({ now: fixedNow });
+    const file = await root.getFileHandle('a.csv', { create: true });
+    expect((await file.getFile()).lastModified).toBe(5000);
+    control.writeText('a.csv', 'x');
+    const first = (await file.getFile()).lastModified;
+    expect(first).toBeGreaterThan(5000);
+    const writable = await file.createWritable();
+    await writable.close();
+    expect((await file.getFile()).lastModified).toBeGreaterThan(first);
+  });
+
+  it('a locked file refuses move and keeps the folder unchanged', async () => {
+    const { root, control } = createMemoryFolder();
+    control.writeText('in/a.csv', 'A');
+    control.lock('in/a.csv', 'InvalidStateError');
+    const file = await (await root.getDirectoryHandle('in')).getFileHandle('a.csv');
+    expect(await rejectionName(file.move(root, 'a.csv'))).toBe('InvalidStateError');
+    expect(control.snapshot()).toEqual({ 'in/a.csv': 'A' });
+  });
+});
+
 describe('control', () => {
   it('fails the next matching operation once', async () => {
     const { root, control } = createMemoryFolder();

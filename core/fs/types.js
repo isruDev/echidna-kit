@@ -50,6 +50,7 @@
  *
  * @typedef {object} MemoryFolderOptions
  * @property {string} [name] - Root folder name; default 'lab'.
+ * @property {() => number} [now] - Time source in epoch ms; default Date.now. Inject a constant in tests.
  */
 
 export {};

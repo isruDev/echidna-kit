@@ -5,7 +5,27 @@ import {
   moveFile, writeNewFile, ensureDirectories,
 } from './folder-paths.js';
 import { utf8 } from '../csv/index.js';
-import { rejectionName } from '../../test-support/codes.js';
+import { LOCK_ERROR_NAMES } from './swap-append.js';
+import { rejectionName, rejectionCode } from '../../test-support/codes.js';
+
+describe('moveFile and locks', () => {
+  it.each(LOCK_ERROR_NAMES)('a locked source (%s) rejects RECORDS_FILE_LOCKED and never duplicates', async (name) => {
+    const { root, control } = createMemoryFolder();
+    control.writeText('ingestion/a.csv', 'A');
+    control.lock('ingestion/a.csv', name);
+    expect(await rejectionCode(moveFile(root, 'ingestion/a.csv', 'ingestion/processed/a.csv'))).toBe('RECORDS_FILE_LOCKED');
+    expect(control.snapshot()).toEqual({ 'ingestion/a.csv': 'A' });
+  });
+
+  it('removes the copy when the fallback cannot remove the source', async () => {
+    const { root, control } = createMemoryFolder();
+    control.writeText('a.csv', 'A');
+    control.failNext('a.csv', 'move', 'NotSupportedError');
+    control.failNext('a.csv', 'removeEntry', 'NoModificationAllowedError');
+    expect(await rejectionCode(moveFile(root, 'a.csv', 'done/a.csv'))).toBe('RECORDS_FILE_LOCKED');
+    expect(control.snapshot()).toEqual({ 'a.csv': 'A' });
+  });
+});
 
 describe('splitPath', () => {
   it('splits and refuses unsafe paths', () => {

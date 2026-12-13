@@ -6,4 +6,4 @@ export {
 } from './folder-paths.js';
 export { permissionState, requestReadWrite } from './permissions.js';
 export { appendBytes, replaceFileBytes, LOCK_ERROR_NAMES } from './swap-append.js';
-export { removeOrphanSwapFiles, isSwapFileName } from './crswap-cleanup.js';
+export { removeOrphanSwapFiles, sweepOrphanSwapFiles, isSwapFileName } from './crswap-cleanup.js';
