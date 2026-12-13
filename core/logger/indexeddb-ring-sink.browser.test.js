@@ -93,6 +93,49 @@ describe('IndexedDB ring sink', () => {
     sink.close();
   });
 
+  it('retries after an open request that rejects', async () => {
+    dbName = `kit-log-${crypto.randomUUID()}`;
+    let calls = 0;
+    const flaky = {
+      /**
+       * Returns a request that errors on the first call, then delegates.
+       *
+       * @param {string} name - Database name.
+       * @param {number} version - Version.
+       * @returns {IDBOpenDBRequest} The request.
+       */
+      open(name, version) {
+        calls += 1;
+        if (calls > 1) return indexedDB.open(name, version);
+        const fake = { error: new Error('open rejected'), onsuccess: null, onerror: null };
+        setTimeout(
+          /**
+           * Fires the error callback.
+           *
+           * @returns {void}
+           */
+          function fail() {
+            fake.onerror();
+          },
+          0,
+        );
+        return fake;
+      },
+    };
+    const sink = createIndexedDbRingSink({ dbName, capacity: 5, indexedDB: flaky });
+    sink.write(entries(2));
+    let failed = false;
+    try {
+      await sink.flush();
+    } catch {
+      failed = true;
+    }
+    expect(failed).toBe(true);
+    await sink.flush();
+    expect((await sink.read()).map(messageOf)).toEqual(['0', '1']);
+    sink.close();
+  });
+
   it('bounds the queue and counts dropped entries', () => {
     dbName = `kit-log-${crypto.randomUUID()}`;
     const sink = createIndexedDbRingSink({ dbName, capacity: 2 });
