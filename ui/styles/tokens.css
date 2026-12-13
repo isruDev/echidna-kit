@@ -1,0 +1,164 @@
+/* tokens.css: design tokens shared by every EchiDNA app (colour, type, size, depth).
+   Dark is the base theme. Light applies when the
+   OS asks for it, or when <html data-theme="light"> is set by the theme toggle;
+   <html data-theme="dark"> forces dark on a light OS. The light token block is
+   repeated once (media query and attribute) because CSS cannot share one
+   declaration block between a media query and a selector without light-dark(),
+   which iOS Safari 16.4 lacks. */
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces, darkest to lightest: backdrop, panel, field, hover. Cool navy
+     family shared with eDNALite's dark theme. */
+  --bg-0: #0d0e15;
+  --bg-1: #151621;
+  --bg-2: #1d1e2c;
+  --bg-3: #272939;
+
+  /* Lines: hairline dividers, then field borders. */
+  --line: #262838;
+  --line-2: #393b52;
+
+  /* Text: primary, secondary, tertiary (tertiary still >= 4.5:1 on --bg-1). */
+  --text: #eceef6;
+  --text-2: #a9adc0;
+  --text-3: #8a8ea6;
+
+  /* Accent: eDNALite forest green. --accent fills carry white text;
+     --accent-text is the readable green for text and icons on dark. */
+  --accent: #2a8449;
+  --accent-hover: #33965a;
+  --accent-text: #63c983;
+  --accent-tint: rgba(99, 201, 131, 0.13);
+  --accent-tint-strong: rgba(99, 201, 131, 0.28);
+  --focus: #7fd99a;
+
+  /* Top bar: the eDNALite header green in both themes, white text. */
+  --bar-bg: #1a5632;
+  --bar-text: #ffffff;
+  --bar-btn-bg: #ffffff;
+  --bar-btn-text: #14472a;
+
+  /* Status: warning and error text, icon and fill tints. */
+  --warn: #f5a524;
+  --warn-bg: rgba(245, 165, 36, 0.1);
+  --err: #ff6b68;
+  --err-bg: rgba(255, 107, 104, 0.1);
+
+  /* Depth: dialog and toast shadows, dialog backdrop. */
+  --shadow-pop: 0 4px 10px rgba(0, 0, 0, 0.35), 0 18px 48px rgba(0, 0, 0, 0.5);
+  --backdrop: rgba(4, 5, 9, 0.66);
+
+  /* Theme toggle: which icon shows (sun in dark, moon in light). */
+  --show-sun: inline-flex;
+  --show-moon: none;
+
+  /* Type: UI sans (system, as in eDNALite). */
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-input: 13px;
+
+  /* Sizes: control height, small icon button, icon glyph, label column. */
+  --ctl-h: 28px;
+  --ctl-sm: 24px;
+  --icon: 16px;
+  --label-w: 76px;
+  --topbar-h: 40px;
+  --panel-head-h: 34px;
+
+  /* Spacing steps (4 px rhythm, tight). */
+  --s1: 2px;
+  --s2: 4px;
+  --s3: 6px;
+  --s4: 8px;
+  --s5: 12px;
+  --s6: 16px;
+
+  /* Radii: fields, buttons, dialog. */
+  --r-1: 4px;
+  --r-2: 6px;
+  --r-3: 10px;
+
+  /* Motion: one short ease-out for state changes. */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 140ms;
+}
+
+/* Light theme tokens, block 1 of 2: OS preference, unless dark is forced. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    color-scheme: light;
+    --bg-0: #e3e6ec;
+    --bg-1: #f7f8fa;
+    --bg-2: #ffffff;
+    --bg-3: #eceef2;
+    --line: #e1e4ea;
+    --line-2: #c6ccd5;
+    --text: #1a1a1a;
+    --text-2: #4f5866;
+    --text-3: #626b79;
+    --accent: #1a5632;
+    --accent-hover: #0f3d22;
+    --accent-text: #1a5632;
+    --accent-tint: rgba(26, 86, 50, 0.09);
+    --accent-tint-strong: rgba(26, 86, 50, 0.2);
+    --focus: #1f7a45;
+    --warn: #a84300;
+    --warn-bg: #fff3e0;
+    --err: #c62828;
+    --err-bg: #fdecea;
+    --shadow-pop: 0 4px 10px rgba(20, 30, 40, 0.12), 0 18px 48px rgba(20, 30, 40, 0.2);
+    --backdrop: rgba(30, 36, 46, 0.4);
+    --show-sun: none;
+    --show-moon: inline-flex;
+  }
+}
+
+/* Light theme tokens, block 2 of 2: manual toggle. Keep in step with block 1. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg-0: #e3e6ec;
+  --bg-1: #f7f8fa;
+  --bg-2: #ffffff;
+  --bg-3: #eceef2;
+  --line: #e1e4ea;
+  --line-2: #c6ccd5;
+  --text: #1a1a1a;
+  --text-2: #4f5866;
+  --text-3: #626b79;
+  --accent: #1a5632;
+  --accent-hover: #0f3d22;
+  --accent-text: #1a5632;
+  --accent-tint: rgba(26, 86, 50, 0.09);
+  --accent-tint-strong: rgba(26, 86, 50, 0.2);
+  --focus: #1f7a45;
+  --warn: #a84300;
+  --warn-bg: #fff3e0;
+  --err: #c62828;
+  --err-bg: #fdecea;
+  --shadow-pop: 0 4px 10px rgba(20, 30, 40, 0.12), 0 18px 48px rgba(20, 30, 40, 0.2);
+  --backdrop: rgba(30, 36, 46, 0.4);
+  --show-sun: none;
+  --show-moon: inline-flex;
+}
+
+/* Touch and narrow screens: 44 px targets, 16 px inputs (no iOS focus zoom). */
+@media (pointer: coarse), (max-width: 1023px) {
+  :root {
+    --fs: 15px;
+    --fs-sm: 13px;
+    --fs-xs: 12px;
+    --fs-input: 16px;
+    --ctl-h: 44px;
+    --ctl-sm: 44px;
+    --icon: 20px;
+    --label-w: 88px;
+    --topbar-h: 48px;
+    --panel-head-h: 44px;
+  }
+}
