@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/isruDev/echidna-kit.git" },
   "engines": { "node": ">=22" },
-  "files": ["contracts", "core", "ui", "config", "scripts", "test-support", "SYSTEM_MAP.md", "MAP.generated.md", "README.md", "LICENSE"],
+  "files": ["contracts", "core", "ui", "config", "scripts", "test-support", "CLAUDE.md", "SYSTEM_MAP.md", "MAP.generated.md", "README.md", "LICENSE"],
   "bin": { "echidna-dup-check": "scripts/dup-check.mjs" },
   "exports": {
     "./contracts": "./contracts/index.js",

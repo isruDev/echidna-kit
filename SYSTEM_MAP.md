@@ -18,12 +18,14 @@ Rules:
 
 ## Repos
 
-| Repo | PC path | Mac path | URL | Owns |
-| --- | --- | --- | --- | --- |
-| echidna-kit | C:\dev\echidna-kit | ~/dev/echidna-kit | https://github.com/isruDev/echidna-kit | contracts, core runtime, UI styles and primitives, lint/test/PWA config, map, dup-check |
-| eDNAHub | C:\dev\eDNAHub | ~/dev/eDNAHub | https://isru.dev/ednahub/v1/ | lab workspace folder, records journal, ingest, backups, logs UI |
-| eDNALite | C:\dev\eDNABook | ~/dev/eDNABook | https://isrudev.github.io/eDNALite/ (repo isruDev/eDNALite) | field sample logging PWA, field export v2 |
-| eDNALabel | C:\dev\eDNALabel | ~/dev/eDNALabel | https://isru.dev/ednalabel/v1/ | QR/Data Matrix label design and print export |
+All repos are siblings under the same dev root, so paths are relative to any repo.
+
+| Repo | Sibling path | URL | Owns |
+| --- | --- | --- | --- |
+| echidna-kit | `../echidna-kit` | https://github.com/isruDev/echidna-kit | contracts, core runtime, UI styles and primitives, lint/test/PWA config, map, dup-check |
+| eDNAHub | `../eDNAHub` | https://isru.dev/ednahub/v1/ | lab workspace folder, records journal, ingest, backups, logs UI |
+| eDNALite | `../eDNABook` | https://isrudev.github.io/eDNALite/ (repo isruDev/eDNALite) | field sample logging PWA, field export v2 |
+| eDNALabel | `../eDNALabel` | https://isru.dev/ednalabel/v1/ | QR/Data Matrix label design and print export |
 
 ## Look here before you build X
 
@@ -43,6 +45,7 @@ Contracts and data (`echidna-kit/contracts`)
 | Protocol QR JSON (350-char budget, encode, parse) | `encodeProtocolQr`, `parseProtocolQr`, `PROTOCOL_QR_MAX_CHARS` | `contracts/protocol-qr.js` |
 | "What kind of file is this" (CSV header or SQLite tables) | `detectCsvKind`, `detectSqliteKind`, `FILE_KINDS` | `contracts/detect-kind.js` |
 | Any contract typedef (IDs, columns, schemas, event payloads, QR) | typedefs | `contracts/types.js` |
+| Small contract constants and helpers: `PREFIXED_ID` (ID regex), `LIST_SEPARATOR` and `pipeAligned` (pipe lists), `ERROR_CODE_RE` and `EVENT_NAME_RE` (name grammar), `MISC_PARAM_ENTRY_SEPARATOR`, `newestEditTime`, `parseCollectionDate`, `FIELD_EXPORT_V2_NAMES`, `FIELD_EXPORT_V2_ALWAYS`, `SAMPLE_ID_COLUMN`, `SQLITE_TABLE`, `LAB_EVENT_PIPELINES`, `LAB_EVENT_STEPS`, `REMAINDER_STATUSES`, `PROTOCOL_QR_VERSION` | the contract constants named | `contracts/ids.js`, `contracts/records/columns.js`, `contracts/field-export-v2.js`, `contracts/lab-events.js`, `contracts/protocol-qr.js` |
 | Sample files to test against (real v2 exports, lab events, QR) | fixtures | `contracts/fixtures/` (`echidna-kit/contracts/fixtures/*`) |
 
 Core runtime (`echidna-kit/core/<area>`)
@@ -55,22 +58,25 @@ Core runtime (`echidna-kit/core/<area>`)
 | row_hash chain: build, verify, tail, breaks, compare with recorded tail | `buildChainedLines`, `verifyChain`, `chainTail`, `breakRanges`, `compareWithRecorded`, `headerHash`, `rowHashOf` | `core/hash` |
 | Appending validated rows to a records file | `buildRecordAppend` | `core/hash` |
 | Acknowledged chain breaks from the audit log (restore-aware) | `anchorsFromAuditRows` | `core/hash` |
-| An error class, error code throw, error payload, safe context | `EchidnaError` and `WorkspaceError`, `RecordsError`, `IngestError`, `BackupError`, `ContractError`, `toEchidnaError`, `errorPayload`, `safeData` | `core/errors` |
+| An error class, error code throw, error payload, safe context | `EchidnaError` and `WorkspaceError`, `RecordsError`, `IngestError`, `BackupError`, `ContractError`, `toEchidnaError`, `errorPayload`, `safeData` (limits `MAX_TEXT`, `MAX_ITEMS`) | `core/errors` |
 | Wrapping a user action with error handling and a correlation id | `bindRunAction`, `newCorrelationId` | `core/errors` |
 | Global error and unhandled-rejection handlers | `installGlobalHandlers` | `core/errors` |
 | An event bus | `createBus`, `ANY_EVENT` | `core/events` |
 | App-only events or error codes | `registerCatalog({events, codes})` (throws `CONTRACT_NAME_COLLISION`) | `core/catalog` |
 | Check every recovery action has a handler | `recoveryActionIds`, `missingRecoveryHandlers` | `core/catalog` |
+| Look up a code or event: user text and recovery for a code, payload type for an event | `codeEntry` (code -> user text, recovery), `eventEntry`, `hasEvent`, `codeNames`, `eventNames`, `resetCatalog` (tests only) | `core/catalog` |
 | Logging (levels, sinks, correlation id) | `createLogger`, `logBusEvents`, sinks: `createConsoleSink`, `createMemoryRingSink`, `createWorkspaceCsvSink`, `createIndexedDbRingSink`, `flushOnHidden` | `core/logger` |
-| Reading or filtering logs | `parseLogCsv`, `filterLog`, `monthlyLogName`, `serializeLogEntries` | `core/logger` |
+| Reading or filtering logs | `parseLogCsv`, `filterLog`, `monthlyLogName`, `serializeLogEntries`, `LOG_COLUMNS`, `LOG_LEVELS`, `levelRank`, `busEventLevel` | `core/logger` |
 | Folder and file helpers on a directory handle (get, read, list, move, write) | `getDirectory`, `getFile`, `readBytes`, `readText`, `listFiles`, `moveFile`, `writeNewFile`, `ensureDirectories`, `isFolderEmpty`, `splitPath` | `core/fs` |
+| Check a file exists in a folder | `fileExists` | `core/fs` |
 | Appending to a file safely (swap file) and lock-error mapping | `appendBytes`, `replaceFileBytes`, `mapWriteError`, `LOCK_ERROR_NAMES` (lock becomes `RECORDS_FILE_LOCKED`) | `core/fs` |
 | Cleaning leftover `.crswap` files | `sweepOrphanSwapFiles` (returns `{removed, failed}`), `removeOrphanSwapFiles`, `isSwapFileName` | `core/fs` |
 | Folder permission state or request | `permissionState`, `requestReadWrite` | `core/fs` |
 | An in-memory folder for tests (fault injection, epoch-ms `now`) | `createMemoryFolder` | `core/fs` |
 | Backup (collect, zip, manifest, verify, target, retention, run) | `runBackup` (returns `retention: {removed, error}`), `folderSource`, `createFolderTarget`, `packageZip`, `verifyArchive`, `applyRetention`, `isIntervalDue`, `backupArchiveName` | `core/backup` |
 | Restore from an archive into an empty folder | `restoreArchive` (cleans up on failure; refuses `:`/NUL paths and case or NFC duplicate paths) | `core/backup` |
-| Reading a zip | `readArchive`, `MANIFEST_NAME` | `core/backup` |
+| Reading a zip | `readArchive`, `MANIFEST_NAME`, `MANIFEST_FORMAT` | `core/backup` |
+| Collect source files, stream an archive, recognize a backup archive name | `collectFiles`, `archiveStream`, `isBackupArchiveName` | `core/backup` |
 
 Errors, events and codes (one catalog)
 
@@ -88,7 +94,7 @@ UI (`echidna-kit/ui/*`)
 | A banner, an error banner with a recovery button | `showBanner`, `clearBanner`, `errorBanner` | `ui/banner.js` |
 | A modal dialog | `showDialog` | `ui/dialog.js` |
 | A light/dark theme toggle | `bindThemeToggle` | `ui/theme-toggle.js` |
-| A service-worker update banner and flow | `showUpdateBanner`, `watchForUpdate`, `requestActivation` | `ui/update-banner.js`, `ui/update-flow.js` |
+| A service-worker update banner and flow | `showUpdateBanner`, `UPDATE_BANNER_TEXT`, `watchForUpdate`, `requestActivation` | `ui/update-banner.js`, `ui/update-flow.js` |
 | Service-worker registration (reload once on update) | `registerServiceWorker` | `ui/register-sw.js` |
 | Colors, spacing, radii, fonts, control sizes | tokens, never raw values: `--bg-*`, `--text-*`, `--accent*`, `--on-accent`, `--ok`, `--ok-bg`, `--warn*`, `--err*`, `--bar-*` (`--bar-btn-hover`, `--bar-tint`), `--select-chevron`, `--font-ui`, `--font-mono`, `--fs-*`, `--s1`..`--s6`, `--r-1`..`--r-3` | `ui/styles/tokens.css` |
 | Reset, base, `.sr-only`, `.icon` | base | `ui/styles/base.css` |
@@ -102,7 +108,7 @@ Tooling
 | --- | --- | --- |
 | ESLint config with JSDoc rules | `createEslintConfig`, `DEFAULT_IGNORES` | `config/eslint.config.js` |
 | Docstring check script | `config/check_docstrings.py`, launched by `scripts/run-python.mjs` (works with `python3`, `python`, `py`) | `config/`, `scripts/` |
-| Vitest node and browser projects | `nodeProject`, `browserProject` | `config/vitest.presets.js` |
+| Vitest node and browser projects | `nodeProject`, `browserProject`, `ALWAYS_EXCLUDED` | `config/vitest.presets.js` |
 | PWA and deploy config (per-major base path, scope, cache and DB names, stale cache filter) | `resolveBuildConfig`, `majorFromBase`, `staleCacheNames` | `config/vite-pwa.js` |
 | Test helpers (read error codes without inline arrows, settle timers) | `codeOf`, `rejectionCode`, `rejectionName`, `settle` | `test-support/codes.js`, `test-support/timing.js` |
 | Duplicate guard in an app's lint | `echidna-dup-check [--app-root <dir>]` | `scripts/dup-check.mjs` (bin) |
@@ -131,6 +137,7 @@ Temporary duplicates allowed by spec 2.5. dup-check reports these as pending, no
 | App | Path | Kit file | Removed in |
 | --- | --- | --- | --- |
 | ednalite | js/export-terms.js | contracts/field-export-v2.js | eDNALite v3 |
+| ednalite | css/style.css | ui/styles/tokens.css | eDNALite v3 |
 | ednalabel | src/ui/styles/tokens.css | ui/styles/tokens.css | eDNALabel v2 |
 | ednalabel | src/ui/styles/base.css | ui/styles/base.css | eDNALabel v2 |
 | ednalabel | src/ui/styles/controls.css | ui/styles/controls.css | eDNALabel v2 |

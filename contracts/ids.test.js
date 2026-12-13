@@ -18,7 +18,7 @@ const SPEC_EXAMPLES = [
   ['STOP', 'control_stop'],
 ];
 
-/** eDNALabel v1 ID check, copied from C:\dev\ednalabel\src\ids\id-pattern.js:5 (pending adoption). */
+/** eDNALabel v1 ID check, copied from eDNALabel src/ids/id-pattern.js:5 (pending adoption). */
 const EDNALABEL_V1_ID_PATTERN = /^[A-Za-z0-9_-]{1,250}$/;
 
 describe('classifyId', () => {
