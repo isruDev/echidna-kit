@@ -2,3 +2,4 @@
 export { sha256Hex } from './sha256.js';
 export { contentHash } from './content-hash.js';
 export { buildChainedLines, headerHash, rowHashOf } from './chain-build.js';
+export { verifyChain, chainTail, breakRanges, compareWithRecorded } from './chain-verify.js';
