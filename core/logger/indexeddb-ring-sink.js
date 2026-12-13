@@ -96,6 +96,27 @@ export function createIndexedDbRingSink(options) {
   const { dbName, capacity = 500, indexedDB: factory = globalThis.indexedDB } = options;
   let queue = [];
   let dbPromise = null;
+  let droppedCount = 0;
+
+  /**
+   * Clears a cached open that failed so the next call retries.
+   *
+   * @returns {void}
+   */
+  function forgetFailedOpen() {
+    dbPromise = null;
+  }
+
+  /**
+   * Drops the oldest queued entries past the capacity.
+   *
+   * @returns {void}
+   */
+  function trim() {
+    if (queue.length <= capacity) return;
+    droppedCount += queue.length - capacity;
+    queue = queue.slice(-capacity);
+  }
 
   /**
    * Opens the database once.
@@ -113,7 +134,9 @@ export function createIndexedDbRingSink(options) {
       request.onupgradeneeded = function onUpgrade() {
         request.result.createObjectStore(STORE, { autoIncrement: true });
       };
-      dbPromise = settleRequest(request);
+      const opening = settleRequest(request);
+      dbPromise = opening;
+      opening.then(undefined, forgetFailedOpen);
     }
     return dbPromise;
   }
@@ -122,19 +145,26 @@ export function createIndexedDbRingSink(options) {
    * Stores the queue and trims the store.
    *
    * @returns {Promise<void>} Resolves when committed.
+   * @throws {unknown} The failure; the batch is back in the queue.
    */
   async function flush() {
     if (queue.length === 0) return;
     const batch = queue;
     queue = [];
-    const db = await open();
-    const tx = db.transaction(STORE, 'readwrite');
-    const store = tx.objectStore(STORE);
-    for (const e of batch) store.add(e);
-    const keys = await settleRequest(store.getAllKeys());
-    const excess = keys.length - capacity;
-    if (excess > 0) store.delete(IDBKeyRange.upperBound(keys[excess - 1]));
-    await settleTransaction(tx);
+    try {
+      const db = await open();
+      const tx = db.transaction(STORE, 'readwrite');
+      const store = tx.objectStore(STORE);
+      for (const e of batch) store.add(e);
+      const keys = await settleRequest(store.getAllKeys());
+      const excess = keys.length - capacity;
+      if (excess > 0) store.delete(IDBKeyRange.upperBound(keys[excess - 1]));
+      await settleTransaction(tx);
+    } catch (err) {
+      queue = [...batch, ...queue];
+      trim();
+      throw err;
+    }
   }
 
   /**
@@ -156,6 +186,15 @@ export function createIndexedDbRingSink(options) {
      */
     write(entries) {
       queue = [...queue, ...entries];
+      trim();
+    },
+    /**
+     * Counts dropped entries.
+     *
+     * @returns {number} Dropped at the queue cap since creation.
+     */
+    dropped() {
+      return droppedCount;
     },
     flush,
     read,

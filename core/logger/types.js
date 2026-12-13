@@ -82,6 +82,7 @@
  *
  * @typedef {object} MemoryRingOptions
  * @property {number} [capacity] - Entries kept; default 500.
+ * @property {{ error: (...args: unknown[]) => void }} [console] - Where listener failures go; default globalThis.console.
  */
 
 /**
@@ -109,6 +110,7 @@
  * @property {FileSystemDirectoryHandle} root - Workspace root.
  * @property {string} [logsDir] - Log folder path; default 'logs'.
  * @property {number} [maxQueue] - Most queued entries; default 5000.
+ * @property {() => Date} [now] - Clock for the drop-report entry; default new Date().
  */
 
 /**
@@ -137,6 +139,7 @@
  * @property {(entries: LogEntry[]) => void} write - Queues entries.
  * @property {() => Promise<void>} flush - Stores the queue in one transaction, then trims.
  * @property {() => Promise<LogEntry[]>} read - Stored entries, oldest first.
+ * @property {() => number} dropped - Entries dropped at the queue cap since creation.
  * @property {() => void} close - Closes the database connection.
  */
 

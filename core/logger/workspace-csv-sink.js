@@ -4,6 +4,7 @@
 import { appendBytes } from '../fs/swap-append.js';
 import { getFile } from '../fs/folder-paths.js';
 import { utf8 } from '../csv/bytes.js';
+import { toUtcIso } from '../../contracts/time.js';
 import { monthlyLogName, serializeLogEntries } from './log-format.js';
 
 /**
@@ -16,7 +17,8 @@ import { monthlyLogName, serializeLogEntries } from './log-format.js';
  * logger.addSink(csvSink);
  */
 export function createWorkspaceCsvSink(options) {
-  const { root, logsDir = 'logs', maxQueue = 5000 } = options;
+  const { root, logsDir = 'logs', maxQueue = 5000, now = defaultNow } = options;
+  let reportedDrops = 0;
   let queue = [];
   let droppedCount = 0;
   let chain = Promise.resolve();
@@ -53,6 +55,14 @@ export function createWorkspaceCsvSink(options) {
    * @throws {unknown} The first write failure; unwritten entries are back in the queue.
    */
   async function flushQueued() {
+    if (droppedCount > reportedDrops) {
+      const missed = droppedCount - reportedDrops;
+      reportedDrops = droppedCount;
+      queue = [...queue, {
+        tsUtc: toUtcIso(now()), level: 'warn', area: 'logger', event: 'logger.dropped',
+        message: 'log entries dropped at the queue cap', correlationId: null, data: { dropped: missed },
+      }];
+    }
     const batch = queue;
     queue = [];
     const months = new Map();
@@ -114,6 +124,15 @@ export function createWorkspaceCsvSink(options) {
       return droppedCount;
     },
   };
+}
+
+/**
+ * Default clock.
+ *
+ * @returns {Date} Now.
+ */
+function defaultNow() {
+  return new Date();
 }
 
 /**

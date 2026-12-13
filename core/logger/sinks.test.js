@@ -33,12 +33,33 @@ describe('memory ring sink', () => {
     await ring.flush();
   });
 
+  it('keeps notifying later listeners when one throws', () => {
+    const out = { error: vi.fn() };
+    const ring = createMemoryRingSink({ console: out });
+    const later = vi.fn();
+    ring.onChange(thrower);
+    ring.onChange(later);
+    ring.write(entries(1));
+    expect(later).toHaveBeenCalledTimes(1);
+    expect(out.error).toHaveBeenCalledTimes(1);
+  });
+
   it('takes a capacity', () => {
     const ring = createMemoryRingSink({ capacity: 2 });
     ring.write(entries(3));
     expect(ring.entries().map(messageOf)).toEqual(['1', '2']);
   });
 });
+
+/**
+ * Listener that always throws.
+ *
+ * @returns {void}
+ * @throws {Error} Always.
+ */
+function thrower() {
+  throw new Error('listener broke');
+}
 
 /**
  * Map callback: reads an entry's message.

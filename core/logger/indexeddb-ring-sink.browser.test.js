@@ -59,6 +59,46 @@ describe('IndexedDB ring sink', () => {
     expect((await reopened.read()).map(messageOf)).toEqual(['2', '3', '4', '5', '6']);
     reopened.close();
   });
+
+  it('keeps a failed batch and retries the open on the next flush', async () => {
+    dbName = `kit-log-${crypto.randomUUID()}`;
+    let calls = 0;
+    const flaky = {
+      /**
+       * Fails the first open, then delegates.
+       *
+       * @param {string} name - Database name.
+       * @param {number} version - Version.
+       * @returns {IDBOpenDBRequest} The request.
+       * @throws {Error} On the first call.
+       */
+      open(name, version) {
+        calls += 1;
+        if (calls === 1) throw new Error('open failed');
+        return indexedDB.open(name, version);
+      },
+    };
+    const sink = createIndexedDbRingSink({ dbName, capacity: 5, indexedDB: flaky });
+    sink.write(entries(2));
+    let failed = false;
+    try {
+      await sink.flush();
+    } catch {
+      failed = true;
+    }
+    expect(failed).toBe(true);
+    sink.write(entries(1, 2));
+    await sink.flush();
+    expect((await sink.read()).map(messageOf)).toEqual(['0', '1', '2']);
+    sink.close();
+  });
+
+  it('bounds the queue and counts dropped entries', () => {
+    dbName = `kit-log-${crypto.randomUUID()}`;
+    const sink = createIndexedDbRingSink({ dbName, capacity: 2 });
+    sink.write(entries(5));
+    expect(sink.dropped()).toBe(3);
+  });
 });
 
 /**

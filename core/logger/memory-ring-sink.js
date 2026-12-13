@@ -10,7 +10,7 @@
  * ring.onChange(renderLogPanel);
  */
 export function createMemoryRingSink(options = {}) {
-  const { capacity = 500 } = options;
+  const { capacity = 500, console: out = globalThis.console } = options;
   let items = [];
   let listeners = [];
 
@@ -23,7 +23,13 @@ export function createMemoryRingSink(options = {}) {
      */
     write(entries) {
       items = [...items, ...entries].slice(-capacity);
-      for (const listener of listeners) listener();
+      for (const listener of listeners) {
+        try {
+          listener();
+        } catch (err) {
+          out.error('[echidna-kit logger] ring listener failed', err);
+        }
+      }
     },
     /**
      * Nothing to flush.

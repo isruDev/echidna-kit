@@ -63,7 +63,29 @@ describe('workspace CSV sink', () => {
     expect(sink.pending()).toBe(2);
     expect(sink.dropped()).toBe(1);
   });
+
+  it('reports dropped entries as one warn entry in the next flush', async () => {
+    const { root, control } = createMemoryFolder();
+    const sink = createWorkspaceCsvSink({ root, maxQueue: 2, now: fixedNow });
+    sink.write([entry('2026-12-10T00:00:00Z', '1'), entry('2026-12-10T00:00:01Z', '2'), entry('2026-12-10T00:00:02Z', '3')]);
+    await sink.flush();
+    const rows = parseLogCsv(control.readText('logs/app_2026-12.csv'));
+    expect(rows.map(messageOf)).toEqual(['2', '3', 'log entries dropped at the queue cap']);
+    expect(rows[2]).toMatchObject({ level: 'warn', event: 'logger.dropped', data: { dropped: 1 } });
+    sink.write([entry('2026-12-10T00:00:03Z', '4')]);
+    await sink.flush();
+    expect(parseLogCsv(control.readText('logs/app_2026-12.csv'))).toHaveLength(4);
+  });
 });
+
+/**
+ * Fixed clock.
+ *
+ * @returns {Date} 2026-12-10T01:00:00Z.
+ */
+function fixedNow() {
+  return new Date('2026-12-10T01:00:00Z');
+}
 
 /**
  * Map callback: reads an entry's message.
