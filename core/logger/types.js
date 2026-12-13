@@ -102,4 +102,23 @@
  * @property {Record<LogLevel, (...args: unknown[]) => void>} [console] - Target; default globalThis.console.
  */
 
+/**
+ * Options of createWorkspaceCsvSink.
+ *
+ * @typedef {object} WorkspaceCsvSinkOptions
+ * @property {FileSystemDirectoryHandle} root - Workspace root.
+ * @property {string} [logsDir] - Log folder path; default 'logs'.
+ * @property {number} [maxQueue] - Most queued entries; default 5000.
+ */
+
+/**
+ * Workspace CSV sink.
+ *
+ * @typedef {object} WorkspaceCsvSink
+ * @property {(entries: LogEntry[]) => void} write - Queues entries.
+ * @property {() => Promise<void>} flush - Appends the queue to the monthly files; rejects (batch kept) on a write failure.
+ * @property {() => number} pending - Queued entries.
+ * @property {() => number} dropped - Entries dropped at the cap since creation.
+ */
+
 export {};
