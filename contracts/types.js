@@ -152,4 +152,23 @@
  * @property {string|null} correlationId - Correlation id, or null.
  */
 
+// ---------- Field export v2 (contracts/field-export-v2.js) ----------
+
+/**
+ * One eDNALite v2 export column.
+ *
+ * @typedef {object} FieldExportColumn
+ * @property {string} name - CSV header and SQLite column name.
+ * @property {boolean} always - True when every export has it.
+ */
+
+/**
+ * The action time of an ingested v2 row and how it was found.
+ *
+ * @typedef {object} ActionTime
+ * @property {string} actionAtUtc - UTC ISO action time.
+ * @property {'edit_log'|'collection_date'|'ingested_at'} source - Rule that applied (spec 4.4).
+ * @property {string|null} anomaly - 'no reliable action time' when rule 3 applied, else null.
+ */
+
 export {};
