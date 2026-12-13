@@ -127,6 +127,14 @@ describe('kit styles', () => {
     expect(fromMedia).toEqual(fromToggle);
   });
 
+  it('define ok and mono tokens for both themes', () => {
+    const tokens = css('tokens.css');
+    const base = blockAfter(tokens, ':root');
+    for (const name of ['--ok', '--ok-bg', '--font-mono']) expect(base.some(startsWithName.bind(null, name))).toBe(true);
+    const light = blockAfter(tokens, ":root[data-theme='light']");
+    for (const name of ['--ok', '--ok-bg']) expect(light.some(startsWithName.bind(null, name))).toBe(true);
+  });
+
   it('use only tokens that tokens.css defines', () => {
     const defined = declared(css('tokens.css'));
     for (const name of FILES) {
@@ -143,3 +151,14 @@ describe('kit styles', () => {
     }
   });
 });
+
+/**
+ * Tells whether a declaration line declares a property.
+ *
+ * @param {string} name - Property name.
+ * @param {string} line - Trimmed declaration line.
+ * @returns {boolean} True when the line starts with `<name>:`.
+ */
+function startsWithName(name, line) {
+  return line.startsWith(`${name}:`);
+}

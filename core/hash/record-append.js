@@ -45,16 +45,22 @@ export async function buildRecordAppend(input) {
 /**
  * Reads the acknowledged breaks of one file from audit_log rows.
  *
- * @param {ReadonlyArray<Record<string, string>>} auditRows - audit_log rows by column name.
+ * @param {ReadonlyArray<Record<string, string>>} auditRows - audit_log rows by column name, in file order.
  * @param {string} file - Records file name.
- * @returns {import('./types.js').ChainAnchor[]} Anchors for verifyChain, in row order of the log.
+ * @returns {import('./types.js').ChainAnchor[]} Anchors for verifyChain, in log order; anchors logged before the
+ *   file's newest `restored` row are dropped (a restore starts a new trust point).
  * @example
  * const anchors = anchorsFromAuditRows(auditRows, 'used_ids.csv');
  */
 export function anchorsFromAuditRows(auditRows, file) {
-  const anchors = [];
+  let anchors = [];
   for (const row of auditRows) {
-    if (row.file !== file || !ANCHOR_KINDS.has(row.kind) || !row.anchor_hash) continue;
+    if (row.file !== file) continue;
+    if (row.kind === 'restored') {
+      anchors = [];
+      continue;
+    }
+    if (!ANCHOR_KINDS.has(row.kind) || !row.anchor_hash) continue;
     if (!POSITIVE_INT.test(row.break_row_from ?? '') || !POSITIVE_INT.test(row.break_row_to ?? '')) continue;
     anchors.push({ breakRowFrom: Number(row.break_row_from), breakRowTo: Number(row.break_row_to), anchorHash: row.anchor_hash });
   }

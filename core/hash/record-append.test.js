@@ -67,11 +67,22 @@ function rowIdOf(line) {
 describe('anchorsFromAuditRows', () => {
   it('keeps acknowledged breaks of one file only', () => {
     const rows = [
+      { file: 'used_ids.csv', kind: 'restored', break_row_from: '', break_row_to: '', anchor_hash: '' },
       { file: 'used_ids.csv', kind: 'chain_break', break_row_from: '1', break_row_to: '40', anchor_hash: 'a'.repeat(64) },
       { file: 'used_ids.csv', kind: 'chain_break', break_row_from: '1', break_row_to: '40', anchor_hash: '' },
-      { file: 'used_ids.csv', kind: 'restored', break_row_from: '', break_row_to: '', anchor_hash: '' },
       { file: 'ingest_log.csv', kind: 'header_changed', break_row_from: '1', break_row_to: '9', anchor_hash: 'b'.repeat(64) },
     ];
     expect(anchorsFromAuditRows(rows, 'used_ids.csv')).toEqual([{ breakRowFrom: 1, breakRowTo: 40, anchorHash: 'a'.repeat(64) }]);
+  });
+
+  it('drops anchors older than the newest restore of that file', () => {
+    const rows = [
+      { file: 'used_ids.csv', kind: 'chain_break', break_row_from: '1', break_row_to: '40', anchor_hash: 'a'.repeat(64) },
+      { file: 'used_ids.csv', kind: 'restored', break_row_from: '', break_row_to: '', anchor_hash: '' },
+      { file: 'ingest_log.csv', kind: 'chain_break', break_row_from: '2', break_row_to: '3', anchor_hash: 'c'.repeat(64) },
+      { file: 'used_ids.csv', kind: 'truncated', break_row_from: '50', break_row_to: '50', anchor_hash: 'b'.repeat(64) },
+    ];
+    expect(anchorsFromAuditRows(rows, 'used_ids.csv')).toEqual([{ breakRowFrom: 50, breakRowTo: 50, anchorHash: 'b'.repeat(64) }]);
+    expect(anchorsFromAuditRows(rows, 'ingest_log.csv')).toHaveLength(1);
   });
 });
