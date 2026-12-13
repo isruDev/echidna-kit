@@ -381,14 +381,20 @@ class MemoryFileHandle extends MemoryHandle {
    * @param {MemoryDirectoryHandle|string} destOrName - Destination directory, or the new name.
    * @param {string} [newName] - New name when a directory is given.
    * @returns {Promise<void>} Resolves when moved.
-   * @throws {DOMException} From guard; InvalidModificationError when the target name exists (FAKE CHOICE).
+   * @throws {DOMException} From guard; InvalidModificationError when the target name is a directory (FAKE CHOICE).
    */
   async move(destOrName, newName) {
     guard(this.state, this.node, 'move');
     const target = typeof destOrName === 'string' ? this.node.parent : destOrName.node;
     const name = typeof destOrName === 'string' ? destOrName : newName ?? this.node.name;
     guard(this.state, target, 'getFileHandle', name);
-    if (target.children.has(name)) throw domError('InvalidModificationError', 'An entry with that name exists.');
+    // Measured on Chromium OPFS: move onto an existing file replaces it (no error).
+    // FAKE CHOICE: a directory at the target name rejects.
+    const existing = target.children.get(name);
+    if (existing !== undefined && existing.kind === 'directory') {
+      throw domError('InvalidModificationError', 'A directory with that name exists.');
+    }
+    if (existing !== undefined) existing.parent = null;
     this.node.parent.children.delete(this.node.name);
     this.node.name = name;
     this.node.parent = target;

@@ -96,7 +96,9 @@ describe('createMemoryFolder', () => {
     await file.move(processed, 'new.csv');
     expect(file.name).toBe('new.csv');
     expect(control.snapshot()).toEqual({ 'ingestion/processed/new.csv': 'A', 'ingestion/processed/old.csv': 'O' });
-    expect(await rejectionName(file.move(processed, 'old.csv'))).toBe('InvalidModificationError');
+    // Real Chromium (OPFS) replaces an existing target; the kit guards with its own existence check.
+    await file.move(processed, 'old.csv');
+    expect(control.snapshot()).toEqual({ 'ingestion/processed/old.csv': 'A' });
     await file.move('renamed.csv');
     expect(control.exists('ingestion/processed/renamed.csv')).toBe(true);
     await processed.removeEntry('renamed.csv');
