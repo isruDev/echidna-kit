@@ -5,5 +5,5 @@ export {
   moveFile, writeNewFile, ensureDirectories,
 } from './folder-paths.js';
 export { permissionState, requestReadWrite } from './permissions.js';
-export { appendBytes, replaceFileBytes, LOCK_ERROR_NAMES } from './swap-append.js';
+export { appendBytes, replaceFileBytes, mapWriteError, LOCK_ERROR_NAMES } from './swap-append.js';
 export { removeOrphanSwapFiles, sweepOrphanSwapFiles, isSwapFileName } from './crswap-cleanup.js';

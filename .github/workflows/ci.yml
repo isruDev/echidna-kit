@@ -1,0 +1,43 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # pretest runs lint: eslint (JSDoc rules), docstring check, map freshness.
+      - run: npm test
+
+  consumer-install:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the tag as a git dependency, then reinstall from the lockfile
+        run: |
+          mkdir consumer
+          cd consumer
+          npm init -y
+          npm pkg set type=module
+          npm install "github:isruDev/echidna-kit#${GITHUB_REF_NAME}"
+          grep -A3 '"node_modules/echidna-kit"' package-lock.json
+          rm -rf node_modules
+          npm ci
+          node -e "import('echidna-kit/core/csv').then((m) => { if (m.serializeCsv(['a'], [['1']]) !== 'a\n1\n') process.exit(1); })"
