@@ -1,2 +1,7 @@
 // echidna-kit/core/fs: File System Access helpers, swap-file append, folder fake.
 export { createMemoryFolder } from './memory-folder.js';
+export {
+  splitPath, getDirectory, getFile, fileExists, readBytes, readText, listFiles, isFolderEmpty,
+  moveFile, writeNewFile, ensureDirectories,
+} from './folder-paths.js';
+export { permissionState, requestReadWrite } from './permissions.js';
