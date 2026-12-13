@@ -98,4 +98,55 @@
  * @property {Uint8Array} bytes - Uncompressed bytes.
  */
 
+/**
+ * One verify problem.
+ *
+ * @typedef {object} VerifyProblem
+ * @property {string} path - Entry path ('' when the archive is unreadable).
+ * @property {'unreadable'|'no_manifest'|'missing'|'size'|'sha256'|'extra'} reason - What failed.
+ */
+
+/**
+ * Result of verifyArchive.
+ *
+ * @typedef {object} VerifyReport
+ * @property {boolean} ok - True when every manifest file is present with its size and hash, and nothing extra.
+ * @property {VerifyProblem[]} problems - Problems sorted by path.
+ * @property {BackupManifest|null} manifest - The archive's manifest, or null.
+ */
+
+/**
+ * Target availability.
+ *
+ * @typedef {'ok'|'missing'|'permission'} TargetState
+ */
+
+/**
+ * BackupTarget (spec 6.4; remove added for retention).
+ *
+ * @typedef {object} BackupTarget
+ * @property {string} id - Target id.
+ * @property {() => Promise<TargetState>} available - ok, missing (no folder or removed), permission (needs a re-grant gesture).
+ * @property {(name: string, stream: ReadableStream<Uint8Array>) => Promise<void>} write - Writes a new archive; refuses an existing name; no partial file on failure.
+ * @property {(name: string) => Promise<Blob>} read - Reads an archive.
+ * @property {() => Promise<string[]>} list - .zip names, sorted.
+ * @property {(name: string) => Promise<void>} remove - Deletes an archive.
+ */
+
+/**
+ * Options of createFolderTarget.
+ *
+ * @typedef {object} FolderTargetOptions
+ * @property {string} id - Target id.
+ * @property {FileSystemDirectoryHandle|null} dir - Folder, or null when none is chosen yet.
+ */
+
+/**
+ * Retention rule.
+ *
+ * @typedef {object} RetentionRule
+ * @property {string} prefix - Archive name prefix.
+ * @property {number|null} keep - Archives kept; null keeps all.
+ */
+
 export {};
