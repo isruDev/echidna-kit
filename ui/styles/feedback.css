@@ -78,7 +78,7 @@
   border: 1px solid transparent;
   border-radius: var(--r-2);
   background: var(--accent);
-  color: var(--bar-text);
+  color: var(--on-accent);
   font: 600 var(--fs-md) / 1.2 var(--font-ui);
   box-shadow: var(--shadow-pop);
   cursor: pointer;

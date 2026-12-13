@@ -25,20 +25,29 @@
   --text-2: #a9adc0;
   --text-3: #8a8ea6;
 
-  /* Accent: eDNALite forest green. --accent fills carry white text;
-     --accent-text is the readable green for text and icons on dark. */
+  /* Accent: eDNALite forest green. --accent fills carry --on-accent text;
+     --accent-text is the readable green for text and icons on dark.
+     White on --accent #2a8449 is 4.67:1; white on --accent-hover #237a40 is
+     5.34:1 (darker than the fill, so hover stays >= 4.5:1). */
   --accent: #2a8449;
-  --accent-hover: #33965a;
+  --accent-hover: #237a40;
+  --on-accent: #ffffff;
   --accent-text: #63c983;
   --accent-tint: rgba(99, 201, 131, 0.13);
   --accent-tint-strong: rgba(99, 201, 131, 0.28);
   --focus: #7fd99a;
 
-  /* Top bar: the eDNALite header green in both themes, white text. */
+  /* Top bar: the eDNALite header green in both themes, white text. Hover of the
+     white bar button, and the white tint behind icon buttons on the bar. */
   --bar-bg: #1a5632;
   --bar-text: #ffffff;
   --bar-btn-bg: #ffffff;
   --bar-btn-text: #14472a;
+  --bar-btn-hover: #e8f3ec;
+  --bar-tint: rgba(255, 255, 255, 0.16);
+
+  /* Select chevron: a mid gray (#8a8ea6) that reads on both themes. */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%238a8ea6' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   /* Status: warning and error text, icon and fill tints. */
   --warn: #f5a524;

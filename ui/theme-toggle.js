@@ -22,6 +22,18 @@ function currentTheme(doc) {
 }
 
 /**
+ * Sets the toggle's pressed state and label for the theme in effect.
+ *
+ * @param {HTMLElement} button - The theme toggle.
+ * @param {'light'|'dark'} theme - Theme in effect.
+ * @returns {void}
+ */
+function labelToggle(button, theme) {
+  button.setAttribute('aria-pressed', String(theme === 'light'));
+  button.setAttribute('aria-label', theme === 'light' ? 'Use dark theme' : 'Use light theme');
+}
+
+/**
  * Applies a theme and updates the toggle's state and label.
  *
  * @param {Document} doc - Document.
@@ -31,8 +43,7 @@ function currentTheme(doc) {
  */
 function applyTheme(doc, button, theme) {
   doc.documentElement.dataset.theme = theme;
-  button.setAttribute('aria-pressed', String(theme === 'light'));
-  button.setAttribute('aria-label', theme === 'light' ? 'Use dark theme' : 'Use light theme');
+  labelToggle(button, theme);
 }
 
 /**
@@ -63,7 +74,7 @@ export function bindThemeToggle(button, options) {
   const doc = button.ownerDocument;
   const saved = readSaved(storageKey);
   if (saved === 'light' || saved === 'dark') applyTheme(doc, button, saved);
-  else button.setAttribute('aria-pressed', String(currentTheme(doc) === 'light'));
+  else labelToggle(button, currentTheme(doc));
 
   /**
    * Flips the theme and remembers it.

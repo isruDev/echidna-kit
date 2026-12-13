@@ -43,7 +43,77 @@ function declared(text) {
   return names;
 }
 
+/**
+ * Reads one custom property's hex value from the declaration lines of a block.
+ *
+ * @param {string[]} lines - Declaration lines from blockAfter.
+ * @param {string} name - Property name, e.g. '--accent'.
+ * @returns {string} The hex value, e.g. '#2a8449'.
+ */
+function hexOf(lines, name) {
+  for (const line of lines) {
+    const match = new RegExp(`^${name}:\\s*(#[0-9a-fA-F]{6});$`).exec(line);
+    if (match) return match[1];
+  }
+  return '';
+}
+
+/**
+ * Computes the WCAG relative luminance of a #rrggbb colour.
+ *
+ * @param {string} hex - Colour, e.g. '#ffffff'.
+ * @returns {number} Relative luminance from 0 to 1.
+ */
+function luminance(hex) {
+  const channels = [];
+  for (const start of [1, 3, 5]) {
+    const value = Number.parseInt(hex.slice(start, start + 2), 16) / 255;
+    channels.push(value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  }
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+/**
+ * Computes the WCAG contrast ratio of two #rrggbb colours.
+ *
+ * @param {string} a - First colour.
+ * @param {string} b - Second colour.
+ * @returns {number} Ratio from 1 to 21.
+ */
+function contrast(a, b) {
+  const hi = Math.max(luminance(a), luminance(b));
+  const lo = Math.min(luminance(a), luminance(b));
+  return (hi + 0.05) / (lo + 0.05);
+}
+
 describe('kit styles', () => {
+  it('keep every literal colour in tokens.css', () => {
+    const literal = /#[0-9a-fA-F]{3,8}\b|%23[0-9a-fA-F]{3,8}|rgba?\(|hsla?\(|(?<![\w-])(?:white|black)(?![\w-])/;
+    for (const name of FILES) {
+      const code = css(name).replace(/\/\*[\s\S]*?\*\//g, '');
+      if (name !== 'tokens.css') expect(code, `${name} has a literal colour`).not.toMatch(literal);
+    }
+  });
+
+  it('give --on-accent text at least 4.5:1 on --accent and --accent-hover in both themes', () => {
+    const tokens = css('tokens.css');
+    const dark = blockAfter(tokens, ':root');
+    const light = blockAfter(tokens, ":root[data-theme='light']");
+    const onAccent = hexOf(dark, '--on-accent');
+    expect(onAccent).not.toBe('');
+    for (const block of [dark, light]) {
+      for (const fill of ['--accent', '--accent-hover']) {
+        const value = hexOf(block, fill);
+        expect(contrast(onAccent, value), `${fill} ${value}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('put accent-fill text on --on-accent, not --bar-text', () => {
+    expect(css('feedback.css')).not.toContain('var(--bar-text)');
+    expect(css('feedback.css')).toContain('var(--on-accent)');
+  });
+
   it('carry no label-editor tokens or rules', () => {
     const banned = /--mat|--stage|--paper|--sel\b|--sel-|--box-idle|--font-label|--tabs-h|@font-face|\.page-index|\.zoom-level|\.cutline|\.chips?\b|\.format|\.facts|\.help-list|\.help-btn|#theme-toggle/;
     for (const name of FILES) expect(css(name)).not.toMatch(banned);

@@ -19,7 +19,7 @@ describe('toast', () => {
     const region = document.createElement('div');
     document.body.append(region);
     const el = showToast(region, 'Saved', 20);
-    expect(el.getAttribute('role')).toBe('status');
+    expect(el.hasAttribute('role')).toBe(false);
     expect(region.textContent).toBe('Saved');
     await new Promise(
       /**
@@ -70,11 +70,16 @@ describe('dialog', () => {
     const choice = showDialog(document, { title: 'Restore backup?', message: 'Pick an empty folder.', actions: [{ id: 'cancel', label: 'Cancel' }, { id: 'go', label: 'Restore', primary: true }] });
     const dialog = document.querySelector('dialog.dialog');
     expect(dialog.open).toBe(true);
-    expect(dialog.querySelector('h2').textContent).toBe('Restore backup?');
+    const heading = dialog.querySelector('h2');
+    expect(heading.textContent).toBe('Restore backup?');
+    expect(heading.id).not.toBe('');
+    expect(dialog.getAttribute('aria-labelledby')).toBe(heading.id);
+    expect(document.getElementById(heading.id)).toBe(heading);
     dialog.querySelector('.btn-primary').click();
     expect(await choice).toBe('go');
     expect(document.querySelector('dialog')).toBeNull();
     const second = showDialog(document, { title: 'T', message: 'M', actions: [{ id: 'ok', label: 'OK' }] });
+    expect(document.querySelector('dialog h2').id).not.toBe(heading.id);
     document.querySelector('dialog').dispatchEvent(new Event('cancel'));
     expect(await second).toBeNull();
   });
@@ -92,6 +97,16 @@ describe('theme toggle', () => {
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(localStorage.getItem(KEY)).toBe('dark');
     expect(button.getAttribute('aria-label')).toBe('Use light theme');
+  });
+
+  it('labels the toggle from the OS theme when nothing is saved, without forcing data-theme', () => {
+    const button = document.createElement('button');
+    document.body.append(button);
+    bindThemeToggle(button, { storageKey: KEY });
+    const osLight = matchMedia('(prefers-color-scheme: light)').matches;
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    expect(button.getAttribute('aria-pressed')).toBe(String(osLight));
+    expect(button.getAttribute('aria-label')).toBe(osLight ? 'Use dark theme' : 'Use light theme');
   });
 });
 

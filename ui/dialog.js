@@ -1,5 +1,8 @@
 // Modal dialog with a title, a message and buttons (styles: ui/styles/dialog.css).
 
+/** Counter for unique heading ids (aria-labelledby). */
+let dialogCount = 0;
+
 /**
  * One dialog button.
  *
@@ -36,7 +39,10 @@ export function showDialog(doc, options) {
   const head = doc.createElement('div');
   head.className = 'dialog-head';
   const heading = doc.createElement('h2');
+  dialogCount += 1;
+  heading.id = `echidna-dialog-title-${dialogCount}`;
   heading.textContent = title;
+  dialog.setAttribute('aria-labelledby', heading.id);
   head.append(heading);
   const text = doc.createElement('p');
   text.className = 'dialog-summary';
