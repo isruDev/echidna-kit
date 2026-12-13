@@ -45,3 +45,20 @@ function readCode(err) {
   if (err && typeof err === 'object' && 'code' in err && typeof err.code === 'string') return err.code;
   return 'NO_CODE';
 }
+
+/**
+ * Awaits a promise and returns the `name` of its rejection (DOMException tests).
+ *
+ * @param {Promise<unknown>} promise - Promise expected to reject.
+ * @returns {Promise<string|null>} The rejection's name, 'NO_NAME' when it has none, null when it resolved.
+ * @example
+ * expect(await rejectionName(file.getFile())).toBe('NotFoundError');
+ */
+export async function rejectionName(promise) {
+  try {
+    await promise;
+  } catch (err) {
+    return typeof err === 'object' && err !== null && typeof err.name === 'string' ? err.name : 'NO_NAME';
+  }
+  return null;
+}
