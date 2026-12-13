@@ -16,19 +16,43 @@ function byPath(a, b) {
 }
 
 /**
- * Parses the manifest entry.
+ * Tells whether a manifest file entry has the required fields and types.
  *
- * @param {import('./types.js').ArchiveEntry|undefined} entry - manifest.json entry.
- * @returns {import('./types.js').BackupManifest|null} Manifest, or null when absent or unparseable.
+ * @param {unknown} file - One element of manifest.files.
+ * @returns {boolean} True for an object with string path, number size and string sha256.
+ */
+function isManifestFile(file) {
+  return typeof file === 'object' && file !== null
+    && typeof file.path === 'string' && typeof file.size === 'number' && typeof file.sha256 === 'string';
+}
+
+/**
+ * Parses and checks the manifest entry.
+ *
+ * @param {import('./types.js').ArchiveEntry} entry - manifest.json entry.
+ * @returns {import('./types.js').BackupManifest|null} Manifest, or null when unparseable or malformed.
  */
 function parseManifest(entry) {
-  if (entry === undefined) return null;
+  let manifest;
   try {
-    const manifest = JSON.parse(decodeUtf8(entry.bytes));
-    return Array.isArray(manifest.files) ? manifest : null;
+    manifest = JSON.parse(decodeUtf8(entry.bytes));
   } catch {
     return null;
   }
+  if (typeof manifest !== 'object' || manifest === null || !Array.isArray(manifest.files)) return null;
+  return manifest.files.every(isManifestFile) ? manifest : null;
+}
+
+/**
+ * Builds a failed report with one problem.
+ *
+ * @param {string} path - Problem path.
+ * @param {import('./types.js').VerifyProblem['reason']} reason - Problem reason.
+ * @param {import('./types.js').ArchiveEntry[]} entries - Entries read (empty when unreadable).
+ * @returns {import('./types.js').VerifyReport} Report.
+ */
+function failed(path, reason, entries) {
+  return { ok: false, problems: [{ path, reason }], manifest: null, entries };
 }
 
 /**
@@ -44,12 +68,14 @@ export async function verifyArchive(bytes) {
   try {
     entries = readArchive(bytes);
   } catch {
-    return { ok: false, problems: [{ path: '', reason: 'unreadable' }], manifest: null };
+    return failed('', 'unreadable', []);
   }
   const byName = new Map();
   for (const entry of entries) byName.set(entry.path, entry);
-  const manifest = parseManifest(byName.get(MANIFEST_NAME));
-  if (manifest === null) return { ok: false, problems: [{ path: MANIFEST_NAME, reason: 'no_manifest' }], manifest: null };
+  const manifestEntry = byName.get(MANIFEST_NAME);
+  if (manifestEntry === undefined) return failed(MANIFEST_NAME, 'no_manifest', entries);
+  const manifest = parseManifest(manifestEntry);
+  if (manifest === null) return failed(MANIFEST_NAME, 'bad_manifest', entries);
   const problems = [];
   const listed = new Set([MANIFEST_NAME]);
   for (const file of manifest.files) {
@@ -61,5 +87,5 @@ export async function verifyArchive(bytes) {
   }
   for (const name of byName.keys()) if (!listed.has(name)) problems.push({ path: name, reason: 'extra' });
   problems.sort(byPath);
-  return { ok: problems.length === 0, problems, manifest };
+  return { ok: problems.length === 0, problems, manifest, entries };
 }

@@ -12,7 +12,7 @@ const META = { workspaceId: 'ws-1', app: 'eDNAHub', appVersion: '1.0.0', policyI
  * Builds a zip with a hand-written manifest.
  *
  * @param {Record<string, string>} files - Entry name -> text.
- * @param {Array<{ path: string, size: number, sha256: string }>|null} manifestFiles - Manifest files, or null for no manifest.
+ * @param {unknown[]|null} manifestFiles - Manifest files (may be malformed on purpose), or null for no manifest.
  * @returns {Uint8Array} Zip bytes.
  */
 function handZip(files, manifestFiles) {
@@ -26,7 +26,8 @@ describe('verifyArchive', () => {
   it('passes a packaged archive', async () => {
     const packaged = await packageZip({ files: [{ path: 'a.csv', bytes: utf8('A'), records: false }], meta: META });
     const report = await verifyArchive(concatBytes(packaged.chunks));
-    expect(report).toEqual({ ok: true, problems: [], manifest: packaged.manifest });
+    expect(report).toEqual({ ok: true, problems: [], manifest: packaged.manifest, entries: report.entries });
+    expect(report.entries.map(pathOf)).toEqual(['a.csv', 'manifest.json']);
   });
 
   it('fails a cut-off archive as unreadable or missing manifest', async () => {
@@ -59,4 +60,23 @@ describe('verifyArchive', () => {
   it('fails an archive without a manifest', async () => {
     expect((await verifyArchive(handZip({ 'a.csv': 'A' }, null))).problems).toEqual([{ path: 'manifest.json', reason: 'no_manifest' }]);
   });
+
+  it('fails, without throwing, a manifest whose file entries are not objects with path, size and sha256', async () => {
+    const a = await sha256Hex('A');
+    const bad = [[null], ['a.csv'], [{ path: 'a.csv', size: '1', sha256: a }], [{ path: 1, size: 1, sha256: a }], [{ path: 'a.csv', size: 1 }]];
+    for (const files of bad) {
+      const report = await verifyArchive(handZip({ 'a.csv': 'A' }, files));
+      expect(report).toMatchObject({ ok: false, problems: [{ path: 'manifest.json', reason: 'bad_manifest' }], manifest: null });
+    }
+  });
 });
+
+/**
+ * Map callback: entry path.
+ *
+ * @param {{ path: string }} e - Entry.
+ * @returns {string} Path.
+ */
+function pathOf(e) {
+  return e.path;
+}

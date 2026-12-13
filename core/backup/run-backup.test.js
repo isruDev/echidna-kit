@@ -89,7 +89,9 @@ describe('runBackup', () => {
       policy: { id: 'post-ingest', target, retention: { keep: 10 } }, sources, meta: META, bus, now, archivePrefix: 'ednahub', record, correlationId: 'c-1',
     });
     expect(result).toMatchObject({ policyId: 'post-ingest', targetId: 'local', archiveName: 'ednahub_20261210T120000Z.zip', files: 2, verified: true, startedAtUtc: '2026-12-10T12:00:00Z' });
-    expect(record).toHaveBeenCalledWith(result);
+    const { retention, ...recorded } = result;
+    expect(record).toHaveBeenCalledWith(recorded);
+    expect(retention).toEqual({ removed: [], error: null });
     expect(events.map(nameOf)).toEqual(['backup.started', 'backup.completed']);
     expect(events[1][1]).toMatchObject({ archiveSha256: result.archiveSha256, verified: true, correlationId: 'c-1' });
     const report = await verifyArchive(control.readBytes('backups/ednahub_20261210T120000Z.zip'));
@@ -157,8 +159,26 @@ describe('runBackup', () => {
     const { root, control, sources } = await workspace();
     control.writeText('backups/ednahub_20261101T000000Z.zip', 'old');
     const target = createFolderTarget({ id: 'local', dir: await getDirectory(root, 'backups') });
-    await runBackup({ policy: { id: 'post-ingest', target, retention: { keep: 1 } }, sources, meta: META, bus: createBus(), now, archivePrefix: 'ednahub', record: vi.fn() });
+    const result = await runBackup({ policy: { id: 'post-ingest', target, retention: { keep: 1 } }, sources, meta: META, bus: createBus(), now, archivePrefix: 'ednahub', record: vi.fn() });
     expect(await target.list()).toEqual(['ednahub_20261210T120000Z.zip']);
+    expect(result.retention).toEqual({ removed: ['ednahub_20261101T000000Z.zip'], error: null });
+  });
+
+  it('a retention failure after a verified backup logs a warning and still completes', async () => {
+    const { root, control, sources } = await workspace();
+    control.writeText('backups/ednahub_20261101T000000Z.zip', 'old');
+    control.lock('backups/ednahub_20261101T000000Z.zip');
+    const target = createFolderTarget({ id: 'local', dir: await getDirectory(root, 'backups') });
+    const bus = createBus();
+    const events = recordEvents(bus);
+    const logger = { log: vi.fn(), flush: vi.fn(), addSink: vi.fn() };
+    const result = await runBackup({
+      policy: { id: 'post-ingest', target, retention: { keep: 1 } }, sources, meta: META, bus, now, archivePrefix: 'ednahub', record: vi.fn(), logger, correlationId: 'c-2',
+    });
+    expect(result).toMatchObject({ verified: true, retention: { removed: [], error: 'NoModificationAllowedError' } });
+    expect(events.map(nameOf)).toEqual(['backup.started', 'backup.completed']);
+    expect(logger.log).toHaveBeenCalledWith(expect.objectContaining({ level: 'warn', area: 'backup', correlationId: 'c-2' }));
+    expect(control.exists('backups/ednahub_20261101T000000Z.zip')).toBe(true);
   });
 });
 

@@ -7,6 +7,9 @@ import { isBackupArchiveName } from './archive-name.js';
  * @param {import('./types.js').BackupTarget} target - Target.
  * @param {import('./types.js').RetentionRule} rule - Prefix and keep count.
  * @returns {Promise<string[]>} Removed names, oldest first.
+ * @remarks Retention counts every archive with the prefix in the target folder. When
+ * policies can share a folder, give each policy its own archive prefix, or one policy's
+ * retention removes the other's archives.
  * @example
  * await applyRetention(target, { prefix: 'ednahub', keep: 10 });
  */

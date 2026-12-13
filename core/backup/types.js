@@ -103,7 +103,7 @@
  *
  * @typedef {object} VerifyProblem
  * @property {string} path - Entry path ('' when the archive is unreadable).
- * @property {'unreadable'|'no_manifest'|'missing'|'size'|'sha256'|'extra'} reason - What failed.
+ * @property {'unreadable'|'no_manifest'|'bad_manifest'|'missing'|'size'|'sha256'|'extra'} reason - What failed (bad_manifest: unparseable, or a files entry without string path, number size, string sha256).
  */
 
 /**
@@ -113,6 +113,15 @@
  * @property {boolean} ok - True when every manifest file is present with its size and hash, and nothing extra.
  * @property {VerifyProblem[]} problems - Problems sorted by path.
  * @property {BackupManifest|null} manifest - The archive's manifest, or null.
+ * @property {ArchiveEntry[]} entries - Entries read, in zip order (empty when unreadable); restore reuses them.
+ */
+
+/**
+ * Outcome of retention on the returned backup result.
+ *
+ * @typedef {object} RetentionOutcome
+ * @property {string[]} removed - Archives removed, oldest first; [] when retention failed (some may be gone).
+ * @property {string|null} error - Error code or DOMException name when retention failed, else null.
  */
 
 /**
@@ -173,6 +182,7 @@
  * @property {string} startedAtUtc - Start time.
  * @property {string} finishedAtUtc - End of verify.
  * @property {string|null} correlationId - Correlation id.
+ * @property {RetentionOutcome} [retention] - Set on the result runBackup returns; absent in the record stage (retention runs after it).
  */
 
 /**
@@ -199,6 +209,7 @@
  * @property {() => Date} [now] - Clock.
  * @property {string|null} [correlationId] - Correlation id of the run.
  * @property {BackupStages} [stages] - Stage overrides.
+ * @property {import('../logger/types.js').Logger} [logger] - Gets a warn entry when retention fails; none logged without it.
  */
 
 /**
